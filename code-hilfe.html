@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VzM+LBHX/eM3m1+ZGQsGQR21dAnYUJKkLY2zvvOxsMw='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>BWL-Analyse – Code wiederherstellen</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebea,#15171a);--card:light-dark(#fff,#202327);--soft:light-dark(#5c6060,#a5abab)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--bg);font:17px/1.45 -apple-system,system-ui,sans-serif}
+main{width:100%;max-width:440px;background:var(--card);border-radius:20px;padding:28px}
+h1{font-size:24px;margin:0 0 12px}p{margin:0 0 14px}.leise{color:var(--soft);font-size:15px}
+label{display:block;font-size:15px;color:var(--soft)}input{width:100%;font:inherit;padding:12px;margin:4px 0 14px;border:1px solid #8886;border-radius:10px;background:transparent;color:inherit}
+button,.btn{font:inherit;font-weight:600;padding:12px 18px;border:0;border-radius:10px;background:light-dark(#242424,#eee);color:light-dark(#fff,#111);text-decoration:none;display:inline-block;cursor:pointer}
+#msg,#warnung{color:light-dark(#b3261e,#ff8a80);font-weight:600;margin:14px 0 0}#msg:empty,#warnung:empty{display:none}#warnung{margin:0 0 14px}
+#code{font-size:44px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums;margin:0}
+#qr{width:220px;background:#fff;border-radius:10px;margin:0 0 14px}#qr svg{display:block;width:100%;height:auto}code{word-break:break-word;user-select:all}
+details{margin:14px 0}
+</style>
+<script src="vendor/qrcode.js" defer></script>
+</head>
+<body>
+<main>
+<h1>BWL-Analyse: Code wiederherstellen</h1>
+<form id="form">
+<p class="leise">Die Seite liest den gespeicherten Zugang in diesem Browser nur aus. Passwort und Code-Schlüssel bleiben auf diesem Gerät.</p>
+<label>Passwort von BWL-Analyse<input id="pw" type="password" autocomplete="current-password" required></label>
+<button id="knopf">Code anzeigen</button>
+</form>
+<div id="ergebnis" hidden>
+<p id="warnung"></p>
+<p class="leise">Aktueller Code für <b id="konto"></b></p>
+<p id="code"></p><p id="rest" class="leise"></p>
+<p>Diesen Code in BWL-Analyse eingeben. Danach für die Zukunft in „Passwörter“ speichern:</p>
+<div id="qr"></div>
+<a id="link" class="btn">In „Passwörter“ übernehmen</a>
+<details><summary>Schlüssel von Hand eingeben</summary><p><code id="geheim"></code></p></details>
+<p class="leise">Bitte kein Bildschirmfoto von dieser Ansicht weitergeben.</p>
+<button id="schliessen" type="button">Fertig, ausblenden</button>
+</div>
+<p id="msg" role="alert"></p>
+</main>
+<script>
+(() => {
+'use strict';
+// Liest den Zugang von BWL-Analyse nur aus. Es wird nichts gespeichert, geändert oder gesendet.
+const $ = s => document.querySelector(s), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const melde = t => { $('#msg').textContent = t; };
+let uhr;
+function zugang(){
+  return new Promise((ok, nein) => {
+    let neu = false; const r = indexedDB.open('bwl-analyse', 1);
+    r.onupgradeneeded = () => { neu = true; r.transaction.abort(); };   // nichts anlegen
+    r.onerror = e => { e.preventDefault(); neu ? ok(null) : nein(r.error); };
+    r.onsuccess = () => { const db = r.result, t = db.transaction('kv').objectStore('kv').get('vault');
+      t.onsuccess = () => { db.close(); ok(t.result || null); }; t.onerror = () => { db.close(); nein(t.error); }; };
+  });
+}
+const oeffne = async (k, o) => new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(o.iv)}, k, unb64(o.ct)));
+async function schluessel(v, pw){
+  const b = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const kek = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: unb64(v.salt), iterations: v.iter || 600000, hash: 'SHA-256'}, b, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const dek = await crypto.subtle.importKey('raw', await oeffne(kek, v.wrapped), 'AES-GCM', false, ['decrypt']);
+  return new TextDecoder().decode(await oeffne(dek, v.totp));
+}
+function bytes(s){ let b = 0, n = 0; const o = []; for (const c of s) { n = (n << 5 | 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c)) & 0xffff; b += 5; if (b >= 8) { b -= 8; o.push(n >>> b & 255); } } return new Uint8Array(o); }
+async function code(k, z){
+  const m = new DataView(new ArrayBuffer(8)); m.setUint32(0, Math.floor(z / 2 ** 32)); m.setUint32(4, z >>> 0);
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', k, m)), o = h[19] & 15;
+  return String(((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1e6).padStart(6, '0');
+}
+function weg(){ clearInterval(uhr); $('#ergebnis').hidden = true; $('#qr').replaceChildren(); $('#geheim').textContent = $('#code').textContent = ''; $('#link').removeAttribute('href'); $('#form').hidden = false; }
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault(); melde(''); const k = $('#knopf'); k.disabled = true;
+  try {
+    const v = await zugang();
+    if (!v) return melde('In diesem Browser ist kein Zugang zu BWL-Analyse gespeichert. Bitte die Seite in dem Browser öffnen, in dem BWL-Analyse nach dem Code fragt.');
+    let s; try { s = await schluessel(v, $('#pw').value); } catch { return melde('Das Passwort stimmt nicht. Es ist das Passwort von BWL-Analyse, nicht das von GCF.'); }
+    $('#pw').value = '';
+    const uri = `otpauth://totp/${encodeURIComponent('BWL-Analyse:' + v.account)}?secret=${s}&issuer=BWL-Analyse&algorithm=SHA1&digits=6&period=30`;
+    const qr = window.qrcode(0, 'M'); qr.addData(uri); qr.make(); $('#qr').innerHTML = qr.createSvgTag({cellSize: 5, margin: 2, scalable: true});
+    $('#link').href = uri; $('#geheim').textContent = s.replace(/(.{4})/g, '$1 ').trim(); $('#konto').textContent = v.account;
+    const hk = await crypto.subtle.importKey('raw', bytes(s), {name: 'HMAC', hash: 'SHA-1'}, false, ['sign']);
+    const zeige = async () => { const t = Date.now() / 1000, z = Math.floor(t / 30); $('#code').textContent = (await code(hk, z)).replace(/(...)/, '$1 '); $('#rest').textContent = `noch ${30 - Math.floor(t % 30)} Sekunden gültig`; };
+    await zeige(); uhr = setInterval(zeige, 500);
+    const jetzt = Math.floor(Date.now() / 30000);
+    $('#warnung').textContent = v.lastCounter > jetzt + 1 ? 'Die App sperrt Codes noch bis ' + new Date(v.lastCounter * 30000).toLocaleString('de-DE') + ', weil die Uhr bei einer früheren Anmeldung vorging. Bitte diesen Satz an Claude weitergeben.'
+      : v.lockUntil > Date.now() ? 'Nach den Fehlversuchen ist die App noch bis ' + new Date(v.lockUntil).toLocaleTimeString('de-DE') + ' gesperrt. Bitte so lange warten.' : '';
+    $('#form').hidden = true; $('#ergebnis').hidden = false;
+  } catch (err) { melde('Das hat nicht geklappt: ' + (err?.message || err)); } finally { k.disabled = false; }
+});
+$('#schliessen').onclick = weg; addEventListener('pagehide', weg);
+})();
+</script>
+</body>
+</html>
