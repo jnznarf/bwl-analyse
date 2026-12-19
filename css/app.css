@@ -39,7 +39,7 @@ input[type=color] { padding: 4px; height: 44px; }
 /* Zugang */
 .auth { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: max(24px, env(safe-area-inset-top)) 16px 24px; }
 .auth-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 18px; padding: 28px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
-.auth-logo { max-width: 260px; width: 70%; display: block; margin: 0 auto 8px; }
+.auth-logo { max-width: 220px; width: 70%; display: block; margin: 0 auto 8px; }
 .auth h1 { text-align: center; }
 .qr { display: flex; justify-content: center; margin: 12px 0; background: #fff; padding: 8px; border-radius: 8px; }
 .qr img, .qr svg { width: 200px; height: 200px; }
@@ -51,7 +51,7 @@ input[type=color] { padding: 4px; height: 44px; }
 .app { display: flex; min-height: 100%; }
 .sidebar { width: 230px; flex: 0 0 230px; background: var(--surface); border-right: 1px solid var(--line); padding: max(16px, env(safe-area-inset-top)) 12px 16px max(12px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .brand { padding: 4px 8px 16px; }
-.brand img { width: 100%; max-height: 64px; object-fit: contain; }
+.brand img { width: 100%; max-height: 120px; object-fit: contain; }
 .sidebar button { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .sidebar button:hover { background: var(--light); }
 .sidebar button.active { background: var(--dark); color: #fff; }
@@ -103,7 +103,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .slide-stage { background: #000; border-radius: var(--radius); padding: 0; }
 .slide { aspect-ratio: 16/9; background: #fff; color: #262626; position: relative; overflow: hidden; font-family: Calibri, var(--font); }
 .slide .s-head { position: absolute; left: 4.5%; right: 4.5%; top: 6%; font-size: clamp(14px, 2.6vw, 34px); font-weight: 700; }
-.slide .s-logo { position: absolute; right: 3%; bottom: 4%; height: 8%; }
+.slide .s-logo { position: absolute; right: 3%; bottom: 3%; height: 13%; }
 .slide .s-body { position: absolute; left: 4.5%; right: 4.5%; top: 20%; bottom: 14%; font-size: clamp(9px, 1.35vw, 18px); overflow: hidden; }
 .slide .s-foot { position: absolute; left: 4.5%; bottom: 4%; font-size: clamp(7px, .9vw, 12px); color: #646D69; }
 .slide .s-bar { position: absolute; left: 0; top: 0; width: 1.2%; height: 100%; background: var(--brand); }

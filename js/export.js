@@ -312,7 +312,7 @@
     };
 
     // Deckblatt
-    const lw = 120; doc.addImage(logo, 'PNG', (W - lw) / 2, 40, lw, lw * ls.h / ls.w, 'logo', 'FAST');
+    const lh0 = Math.min(60, 120 * ls.h / ls.w), lw = lh0 * ls.w / ls.h; doc.addImage(logo, 'PNG', (W - lw) / 2, 38, lw, lh0, 'logo', 'FAST');
     doc.setFillColor(...brand); doc.rect(M, 110, 4, 34, 'F');
     doc.setFont(FONT, 'bold'); doc.setFontSize(22); doc.setTextColor(...dark);
     doc.text(doc.splitTextToSize(m.title, W - 2 * M - 10), M + 10, 120);
@@ -392,7 +392,7 @@
     // Kopf auf automatisch erzeugten Tabellen-Folgeseiten nachziehen
     for (let i = 2; i <= n; i++) {
       doc.setPage(i);
-      const lh = 12, lwid = Math.min(55, lh * ls.w / ls.h);
+      const lwid = Math.min(55, 13 * ls.w / ls.h);
       doc.addImage(logo, 'PNG', W - M - lwid, 8, lwid, lwid * ls.h / ls.w, 'logo', 'FAST');
       doc.setDrawColor(...brand); doc.setLineWidth(0.8); doc.line(M, 24, W - M, 24);
     }
@@ -417,7 +417,7 @@
 
     const body = [];
     // Deckblatt
-    body.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 1200, after: 600 }, children: [new D.ImageRun({ data: logoBytes, transformation: { width: 380, height: 380 * ls.h / ls.w } })] }));
+    body.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { before: 1200, after: 600 }, children: [new D.ImageRun({ data: logoBytes, transformation: { width: Math.min(380, 230 * ls.w / ls.h), height: Math.min(380, 230 * ls.w / ls.h) * ls.h / ls.w } })] }));
     body.push(new D.Paragraph({ border: { left: { style: D.BorderStyle.SINGLE, size: 36, color: hex(L.primary), space: 12 } }, spacing: { after: 200 }, children: [new D.TextRun({ text: m.title, font, bold: true, size: 48, color: hex(L.dark) })] }));
     body.push(P(m.subtitle, { size: 26, color: '646D69' }));
     body.push(P(`Erstellt am ${m.date}${L.author ? ' von ' + L.author : ''}${L.firm ? ' · ' + L.firm : ''}`, { size: 20, color: '646D69' }));
@@ -489,7 +489,7 @@
       styles: { default: { document: { run: { font, size: 20 } } } },
       sections: [{
         properties: { page: { margin: { top: 1300, bottom: 1100, left: 1100, right: 1100 } } },
-        headers: { default: new D.Header({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, border: { bottom: { style: D.BorderStyle.SINGLE, size: 12, color: hex(L.primary), space: 4 } }, children: [new D.ImageRun({ data: logoBytes, transformation: { width: 150, height: 150 * ls.h / ls.w } })] })] }) },
+        headers: { default: new D.Header({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, border: { bottom: { style: D.BorderStyle.SINGLE, size: 12, color: hex(L.primary), space: 4 } }, children: [new D.ImageRun({ data: logoBytes, transformation: { width: Math.min(150, 52 * ls.w / ls.h), height: Math.min(150, 52 * ls.w / ls.h) * ls.h / ls.w } })] })] }) },
         footers: { default: new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9600 }], children: [new D.TextRun({ text: (L.footer || L.firm || '') + '\t', font, size: 16, color: '646D69' }), new D.TextRun({ children: ['Seite ', D.PageNumber.CURRENT, ' von ', D.PageNumber.TOTAL_PAGES], font, size: 16, color: '646D69' })] })] }) },
         children: body
       }]
@@ -506,7 +506,7 @@
     pptx.layout = 'LAYOUT_WIDE'; // 13,33 × 7,5 Zoll
     pptx.title = m.title; pptx.author = L.author || '';
     const DK = hex(L.dark), BR = hex(L.primary), GR = '646D69', LT = 'F2F2F2';
-    const lh = 0.55, lw = lh * ls.w / ls.h;
+    const lh = Math.min(0.75, 2.6 * ls.h / ls.w), lw = lh * ls.w / ls.h;
     pptx.defineSlideMaster({ title: 'INHALT', background: { color: 'FFFFFF' },
       objects: [{ image: { data: logo, x: 13.33 - 0.5 - lw, y: 7.5 - 0.35 - lh, w: lw, h: lh } }, { text: { text: L.footer || L.firm || '', options: { x: 0.6, y: 7.0, w: 8, h: 0.3, fontFace: font, fontSize: 10, color: GR } } }],
       slideNumber: { x: 9.0, y: 7.0, w: 1, h: 0.3, fontFace: font, fontSize: 10, color: GR } });
@@ -517,7 +517,7 @@
 
     // Titelfolie
     let s = pptx.addSlide();
-    s.addImage({ data: logo, x: 0.6, y: 0.6, w: 4.2, h: 4.2 * ls.h / ls.w });
+    { const th = Math.min(1.9, 4.2 * ls.h / ls.w); s.addImage({ data: logo, x: 0.6, y: 0.5, w: th * ls.w / ls.h, h: th }); }
     s.addText('BWL-ANALYSE', { x: 0.6, y: 2.7, w: 12, h: 0.5, fontFace: font, fontSize: 16, italic: true, color: BR });
     s.addText(m.title, { x: 0.6, y: 3.2, w: 12, h: 1.2, fontFace: font, fontSize: 40, bold: true, color: DK });
     s.addText(m.subtitle, { x: 0.6, y: 4.4, w: 12, h: 0.6, fontFace: font, fontSize: 20, color: GR });

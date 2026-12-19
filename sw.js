@@ -1,5 +1,5 @@
 /* Offline-Cache: alle App-Dateien liegen lokal – es werden keine Daten an Server gesendet. */
-const CACHE = 'bwl-analyse-v7';
+const CACHE = 'bwl-analyse-v8';
 const FILES = [
   './',
   'assets/apple-touch-icon.png',
