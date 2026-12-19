@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BWL-Analyse">
+<meta name="theme-color" content="#262626">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>BWL-Analyse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ================= ZUGANG ================= -->
+<section id="auth" class="auth" hidden>
+  <div class="auth-card">
+    <img src="assets/logo.png" alt="Logo" class="auth-logo" id="authLogo">
+    <h1>BWL-Analyse</h1>
+
+    <!-- Ersteinrichtung -->
+    <div id="setupView" hidden>
+      <p class="muted">Ersteinrichtung des Zugangs. Die Daten werden ausschließlich verschlüsselt auf diesem Gerät gespeichert.</p>
+      <form id="setupForm" autocomplete="on">
+        <label>Benutzername<input id="suUser" name="username" autocomplete="username" required></label>
+        <label>Passwort (mind. 12 Zeichen)<input id="suPw" name="new-password" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Passwort wiederholen<input id="suPw2" type="password" autocomplete="new-password" minlength="12" required></label>
+        <button class="btn primary" type="submit">Weiter</button>
+      </form>
+      <div id="totpSetup" hidden>
+        <h2>Bestätigungscode einrichten</h2>
+        <ol class="steps">
+          <li>Auf iPhone/iPad: Link unten antippen – die App <b>Passwörter</b> öffnet sich und richtet den Code ein. Auf dem Mac: in der App <b>Passwörter</b> den Eintrag öffnen, „Bestätigungscode einrichten“ wählen und den QR-Code scannen bzw. den Schlüssel eingeben.</li>
+          <li>Den angezeigten 6-stelligen Code unten eingeben.</li>
+        </ol>
+        <div id="qr" class="qr"></div>
+        <p><a id="otpLink" class="btn" href="#">In „Passwörter“ einrichten</a></p>
+        <p class="small">Schlüssel zur manuellen Eingabe: <code id="otpSecret"></code></p>
+        <form id="setupCodeForm">
+          <label>Bestätigungscode<input id="suCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="btn primary" type="submit">Zugang einrichten</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Anmeldung -->
+    <div id="loginView" hidden>
+      <form id="loginForm" autocomplete="on">
+        <label>Benutzername<input id="liUser" name="username" autocomplete="username" required></label>
+        <label>Passwort<input id="liPw" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Anmelden</button>
+      </form>
+      <form id="codeForm" hidden>
+        <p class="muted">Bitte den Bestätigungscode aus der App „Passwörter“ eingeben.</p>
+        <label>Bestätigungscode<input id="liCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="btn primary" type="submit">Bestätigen</button>
+      </form>
+      <details class="small reset"><summary>Zugang verloren?</summary>
+        <p>Ohne Passwort und Code können die verschlüsselten Daten nicht wiederhergestellt werden. Sie können alle Daten auf diesem Gerät löschen und den Zugang neu einrichten (danach ggf. eine Sicherung importieren).</p>
+        <button class="btn danger" id="wipeBtn" type="button">Alle Daten auf diesem Gerät löschen</button>
+      </details>
+    </div>
+    <p id="authMsg" class="msg" role="alert"></p>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="app" hidden>
+  <nav class="sidebar" id="nav" aria-label="Hauptnavigation">
+    <div class="brand"><img id="navLogo" src="assets/logo.png" alt="Logo"></div>
+    <button data-view="dashboard" class="active"><span class="ico">▦</span><span>Übersicht</span></button>
+    <button data-view="data"><span class="ico">✎</span><span>Daten</span></button>
+    <button data-view="kpi"><span class="ico">%</span><span>Kennzahlen</span></button>
+    <button data-view="checks"><span class="ico">§</span><span>Prüfung</span></button>
+    <button data-view="opt"><span class="ico">↗</span><span>Optimierung</span></button>
+    <button data-view="present"><span class="ico">▶</span><span>Präsentation</span></button>
+    <button data-view="reports"><span class="ico">⇩</span><span>Berichte</span></button>
+    <button data-view="settings"><span class="ico">⚙</span><span>Einstellungen</span></button>
+    <button id="lockBtn" class="lock"><span class="ico">🔒</span><span>Sperren</span></button>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="sel">
+        <label>Unternehmen <select id="companySel"></select></label>
+        <label>Periode <select id="periodSel"></select></label>
+      </div>
+      <div class="top-actions">
+        <button class="btn small" id="newCompanyBtn">+ Unternehmen</button>
+      </div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<div id="modal" class="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/import.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

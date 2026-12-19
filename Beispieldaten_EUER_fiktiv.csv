@@ -1,0 +1,16 @@
+Schlüssel;Bezeichnung;Fundstelle;2024;2025
+jahr;Geschäftsjahr;;2024;2025
+methode;Gewinnermittlung;;euer;euer
+mitarbeiter;Arbeitnehmer;;2;2
+e_einnahmen;Betriebseinnahmen;;160.000;180.000
+e_ust;USt;;30.000;30.000
+e_wert;Wertabgaben;;3.000;3.000
+e_waren;Fremdleistungen;;10.000;10.000
+e_pers;Personal;;60.000;60.000
+e_afa;AfA;;5.000;5.000
+e_raum;Raum;;9.000;12.000
+e_kfz;Kfz;;4.000;8.000
+e_zins;Zinsen;;2.000;2.000
+e_uebrige;Übrige;;10.000;15.000
+e_ust_aus;Vorsteuer;;28.000;28.000
+e_nab;nicht abziehbar;;1.000;1.200

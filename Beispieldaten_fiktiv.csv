@@ -1,0 +1,35 @@
+Schlüssel;Bezeichnung;Fundstelle;GJ 2024;GJ 2025
+jahr;Geschäftsjahr;;2024;2025
+monate;Länge;;12;12
+mitarbeiter;Arbeitnehmer;;40;42
+a_immat;Immaterielle;;60.000;50.000
+a_sach;Sachanlagen;;1.700.000;1.800.000
+a_fin;Finanzanlagen;;100.000;100.000
+a_vorr;Vorräte;;500.000;600.000
+a_ford_lul;Forderungen LuL;;700.000;900.000
+a_sonst_vg;sonst VG;;150.000;150.000
+a_liq;Kasse;;400.000;300.000
+a_rap;ARAP;;20.000;20.000
+p_gez;Gezeichnetes Kapital;;25.000;25.000
+p_ek;Eigenkapital;;1.000.000;1.200.000
+p_rst_pens;Pensionen;;190.000;200.000
+p_rst_st;Steuerrst;;60.000;60.000
+p_rst_sonst;sonst Rst;;140.000;140.000
+p_vb_bank;Bank;;1.100.000;1.100.000
+p_vb_lul;Vb LuL;;620.000;700.000
+p_vb_sonst;Vb sonst;;520.000;520.000
+p_vb_kurz;davon kurz;;1.400.000;1.500.000
+g_umsatz;Umsatz;;7.500.000;8.000.000
+g_bestand;Bestand;;10.000;20.000
+g_sbe;sbE;;70.000;80.000
+g_mat;Material;;3.800.000;4.200.000
+g_pers;Personal;;2.300.000;2.500.000
+g_abschr;AfA;;240.000;250.000
+g_sba;sbA;;650.000;700.000
+g_finertr;Finerträge;;4.000;5.000
+g_zinsaufw;Zinsen;;65.000;60.000
+g_ertst;Ertragsteuern;;150.000;120.000
+g_sonstst;sonstige Steuern;;10.000;10.000
+s_entgelt_schulden;Entgelte;;65.000;60.000
+s_miete_bew;Mieten bew;;100.000;100.000
+s_miete_unbew;Mieten unbew;;240.000;240.000
