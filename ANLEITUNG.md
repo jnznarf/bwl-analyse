@@ -8,8 +8,8 @@ Läuft als installierbare Web-App (PWA) auf **iPhone, iPad und Mac** – Oberfl�
 Die App besteht nur aus statischen Dateien und muss über **HTTPS** erreichbar sein (sonst verweigert der Browser die Verschlüsselung).
 
 - Ordner `bwl-analyse-app` auf einen beliebigen HTTPS-Webspace hochladen (eigener Server, Netlify, o. ä.).
-- Es werden **keine Unternehmensdaten an den Server übertragen** – der Server liefert nur die Programmdateien. Alle Daten bleiben verschlüsselt auf dem jeweiligen Gerät.
-- Nach dem ersten Aufruf funktioniert die App auch offline.
+- Auf GitHub liegen nur die Programmdateien. Unternehmensdaten liegen in der Supabase-Datenbank GCF (Frankfurt).
+- Zum Arbeiten ist eine Internetverbindung nötig.
 - Lokal testen am Mac: im Ordner `python3 -m http.server 8000` ausführen und `http://localhost:8000` öffnen.
 
 ## 2. Installieren
@@ -19,21 +19,15 @@ Die App besteht nur aus statischen Dateien und muss über **HTTPS** erreichbar s
 
 ## 3. Zugang mit Zwei-Faktor-Code (App „Passwörter“)
 
-1. Beim ersten Start Benutzername und Passwort (mind. 12 Zeichen) festlegen – Safari bietet an, das Passwort in „Passwörter“ zu sichern.
-2. Bestätigungscode einrichten:
-   - iPhone/iPad: Link „In ‚Passwörter‘ einrichten“ antippen.
-   - Mac: in der App „Passwörter“ den Eintrag öffnen → „Bestätigungscode einrichten“ → QR-Code scannen oder Schlüssel eingeben.
-3. Den 6-stelligen Code eingeben. Bei jeder Anmeldung: Passwort + aktueller Code (Safari füllt den Code aus „Passwörter“ automatisch vor).
+1. Mit E-Mail und Passwort anmelden.
+2. Beim ersten Mal den Bestätigungscode einrichten (iPhone/iPad: Knopf antippen, Mac: QR-Code mit dem iPhone scannen). Er gilt auf allen Geräten.
+3. Danach bei jeder Anmeldung: Passwort und aktueller Code aus dem Eintrag „BWL-Analyse“.
 
-Technik: Passwort → PBKDF2-SHA-256 (600.000 Iterationen) → AES-256-GCM-Schlüssel; Code nach RFC 6238 (TOTP, 6 Stellen, 30 s), Schutz gegen Wiederverwendung eines Codes, Sperre nach 5 Fehlversuchen mit wachsender Wartezeit, automatische Sperre bei Inaktivität.
-
-**Ehrliche Einordnung:** Das Passwort schützt die Daten kryptografisch. Der Code ist ein zusätzlicher Anmeldeschritt, der von der App selbst geprüft wird – weil es keinen Server gibt, ist er nicht so stark wie eine serverseitig geprüfte Zwei-Faktor-Anmeldung. Wer Passwort UND Gerät hat, könnte den Code-Schritt mit technischem Aufwand umgehen. Für eine serverseitige 2FA (z. B. mehrere Nutzer, zentrale Daten) ist ein Backend nötig.
-
-Ohne Passwort und Code sind die Daten nicht wiederherstellbar. Daher regelmäßig unter „Einstellungen“ eine verschlüsselte Sicherung erstellen.
+Technik: Anmeldung und Code prüft der Server (Supabase Auth). Die Datenbank gibt Daten nur nach bestätigtem zweitem Faktor an freigeschaltete Benutzer heraus (Row Level Security). Die App sperrt sich bei Inaktivität automatisch. Wer das Supabase-Projekt verwaltet, kann die Daten dort einsehen.
 
 ## 4. Daten auf mehreren Geräten
 
-Jedes Gerät hat seinen eigenen verschlüsselten Speicher. Übertragung: „Einstellungen → Verschlüsselte Sicherung erstellen“ (z. B. in iCloud Drive ablegen) → auf dem anderen Gerät „Sicherung importieren“.
+iPhone, iPad und Mac arbeiten mit demselben Datenstand. Änderungen anderer Geräte erscheinen nach spätestens etwa 30 Sekunden. Gleichzeitige Änderungen werden zusammengeführt; wird dasselbe Feld an zwei Geräten geändert, gilt die zuletzt gespeicherte Eingabe. Unabhängig davon regelmäßig unter „Einstellungen“ eine verschlüsselte Sicherung erstellen.
 
 ## 5. Daten erfassen
 
@@ -171,5 +165,5 @@ Prüfung, ob eine Tätigkeit freiberuflich oder nach § 3 GewStG befreit ist, Bo
 ### Pflege
 Schwellenwerte und Steuersätze stehen zentral in `js/engine.js`. Bei Gesetzesänderungen dort anpassen und `RECHTSSTAND` aktualisieren; danach in `sw.js` die Cache-Version erhöhen.
 
-## 8. Verwendete Bibliotheken (lokal enthalten, keine Internetverbindung nötig)
-Chart.js (MIT), SheetJS Community Edition (Apache-2.0), pdf.js (Apache-2.0), jsPDF und jsPDF-AutoTable (MIT), PptxGenJS (MIT), docx (MIT), qrcode-generator (MIT), Schrift Carlito (SIL Open Font License 1.1).
+## 8. Verwendete Bibliotheken (alle mit der App ausgeliefert)
+Chart.js (MIT), SheetJS Community Edition (Apache-2.0), pdf.js (Apache-2.0), jsPDF und jsPDF-AutoTable (MIT), PptxGenJS (MIT), docx (MIT), supabase-js (MIT), Schrift Carlito (SIL Open Font License 1.1).

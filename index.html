@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BWL-Analyse">
 <meta name="theme-color" content="#262626">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>BWL-Analyse</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
@@ -18,53 +18,54 @@
 <body>
 
 <!-- ================= ZUGANG ================= -->
-<section id="auth" class="auth" hidden>
+<section id="auth" class="auth">
   <div class="auth-card">
     <img src="assets/logo.png" alt="Logo" class="auth-logo" id="authLogo">
     <h1>BWL-Analyse</h1>
 
-    <!-- Ersteinrichtung -->
-    <div id="setupView" hidden>
-      <p class="muted">Ersteinrichtung des Zugangs. Die Daten werden ausschließlich verschlüsselt auf diesem Gerät gespeichert.</p>
-      <form id="setupForm" autocomplete="on">
-        <label>Benutzername<input id="suUser" name="username" autocomplete="username" required></label>
-        <label>Passwort (mind. 12 Zeichen)<input id="suPw" name="new-password" type="password" autocomplete="new-password" minlength="12" required></label>
-        <label>Passwort wiederholen<input id="suPw2" type="password" autocomplete="new-password" minlength="12" required></label>
-        <button class="btn primary" type="submit">Weiter</button>
-      </form>
-      <div id="totpSetup" hidden>
-        <h2>Bestätigungscode einrichten</h2>
-        <ol class="steps">
-          <li>Auf iPhone/iPad: Link unten antippen – die App <b>Passwörter</b> öffnet sich und richtet den Code ein. Auf dem Mac: in der App <b>Passwörter</b> den Eintrag öffnen, „Bestätigungscode einrichten“ wählen und den QR-Code scannen bzw. den Schlüssel eingeben.</li>
-          <li>Den angezeigten 6-stelligen Code unten eingeben.</li>
-        </ol>
-        <div id="qr" class="qr"></div>
-        <p><a id="otpLink" class="btn" href="#">In „Passwörter“ einrichten</a></p>
-        <p class="small">Schlüssel zur manuellen Eingabe: <code id="otpSecret"></code></p>
-        <form id="setupCodeForm">
-          <label>Bestätigungscode<input id="suCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
-          <button class="btn primary" type="submit">Zugang einrichten</button>
-        </form>
-      </div>
+    <div id="ladenView">
+      <p class="muted" style="text-align:center">Einen Moment bitte …</p>
+      <button class="btn primary" id="nochmal" type="button" hidden>Erneut versuchen</button>
     </div>
 
     <!-- Anmeldung -->
     <div id="loginView" hidden>
       <form id="loginForm" autocomplete="on">
-        <label>Benutzername<input id="liUser" name="username" autocomplete="username" required></label>
+        <label>E-Mail<input id="liUser" name="username" type="email" autocomplete="username" autocapitalize="none" required></label>
         <label>Passwort<input id="liPw" name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn primary" type="submit">Anmelden</button>
       </form>
-      <form id="codeForm" hidden>
-        <p class="muted">Bitte den Bestätigungscode aus der App „Passwörter“ eingeben.</p>
-        <label>Bestätigungscode<input id="liCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <p class="small"><button class="btn small" id="vergessen" type="button">Passwort vergessen?</button></p>
+    </div>
+
+    <!-- Zweiter Faktor -->
+    <div id="codeView" hidden>
+      <div id="einrichten" hidden>
+        <h2>Bestätigungscode einrichten</h2>
+        <p class="muted">iPhone/iPad: den Knopf antippen. Mac: den QR-Code mit dem iPhone scannen. Den Code in der App <b>Passwörter</b> als Eintrag „BWL-Analyse“ speichern und unten eingeben. Der Code gilt danach auf allen Geräten.</p>
+        <img id="qr" class="qr" alt="QR-Code für die App Passwörter" style="width:200px;height:200px;background:#fff;padding:8px">
+        <p><a id="otpLink" class="btn">In „Passwörter“ einrichten</a></p>
+        <details class="small"><summary>Schlüssel von Hand eingeben</summary><p><code id="otpSecret" style="word-break:break-all"></code></p></details>
+      </div>
+      <form id="codeForm">
+        <p class="muted" id="codeHinweis">Bitte den Code aus der App „Passwörter“ eingeben, Eintrag „BWL-Analyse“ <span id="codeKonto"></span>.</p>
+        <label>Bestätigungscode<input id="liCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
         <button class="btn primary" type="submit">Bestätigen</button>
+        <button class="btn abbrechen" type="button">Abbrechen</button>
       </form>
-      <p class="small"><a href="code-hilfe.html">Code passt nicht? Richtigen Code anzeigen</a></p>
-      <details class="small reset"><summary>Zugang verloren?</summary>
-        <p>Ohne Passwort und Code können die verschlüsselten Daten nicht wiederhergestellt werden. Sie können alle Daten auf diesem Gerät löschen und den Zugang neu einrichten (danach ggf. eine Sicherung importieren).</p>
-        <button class="btn danger" id="wipeBtn" type="button">Alle Daten auf diesem Gerät löschen</button>
-      </details>
+    </div>
+
+    <!-- Neues Passwort nach „Passwort vergessen“ -->
+    <div id="pwView" hidden>
+      <form id="neuPwForm">
+        <label>Neues Passwort (mind. 12 Zeichen)<input id="np1" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Passwort wiederholen<input id="np2" type="password" autocomplete="new-password" minlength="12" required></label>
+        <button class="btn primary" type="submit">Speichern</button>
+      </form>
+    </div>
+
+    <div id="sperrView" hidden>
+      <p id="sperrText"></p><button class="btn abbrechen" type="button">Abmelden</button>
     </div>
     <p id="authMsg" class="msg" role="alert"></p>
   </div>
@@ -103,7 +104,8 @@
 <div id="modal" class="modal" hidden><div class="modal-card" id="modalCard"></div></div>
 
 <script src="vendor/chart.umd.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/import.js"></script>

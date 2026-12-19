@@ -16,86 +16,140 @@
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 
   /* ================= Zugang ================= */
-  const msg = t => { $('#authMsg').textContent = t || ''; };
-  let pendingSetup = null;
+  const msg = (t, gut) => { const m = $('#authMsg'); m.textContent = t || ''; m.style.color = gut ? 'inherit' : ''; };
+  const SICHTEN = ['ladenView', 'loginView', 'codeView', 'pwView', 'sperrView'];
+  const sicht = id => { $('#auth').hidden = false; $('#app').hidden = true; SICHTEN.forEach(x => { $('#' + x).hidden = x !== id; }); };
 
-  async function boot() {
-    if (!window.isSecureContext || !crypto.subtle) {
-      $('#auth').hidden = false; msg('Die App muss über HTTPS (oder localhost) geöffnet werden – sonst ist keine Verschlüsselung möglich.'); return;
-    }
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-    $('#auth').hidden = false; $('#app').hidden = true;
-    if (await A.isSetUp()) { $('#loginView').hidden = false; $('#liUser').value = await A.account(); }
-    else $('#setupView').hidden = false;
+  async function weiter() {
+    const s = await A.schritt();
+    if (s === 'login') { sicht('loginView'); if (A.linkFehler) msg('Der Link ist ungültig oder abgelaufen. Bitte einen neuen anfordern.'); }
+    else if (s === 'code' || s === 'einrichten') {
+      const n = s === 'einrichten' ? A.einrichtung() : null;
+      $('#codeKonto').textContent = A.account() ? `(${A.account()})` : ''; $('#einrichten').hidden = !n; $('#codeHinweis').hidden = !!n;
+      if (n) { $('#qr').src = n.qr; $('#otpSecret').textContent = n.secret; $('#otpLink').hidden = !n.uri.startsWith('otpauth://'); if (n.uri.startsWith('otpauth://')) $('#otpLink').href = n.uri; }
+      $('#liCode').value = ''; sicht('codeView'); $('#liCode').focus();
+    } else if (s === 'passwort') sicht('pwView');
+    else if (s === 'gesperrt') { sicht('sperrView'); $('#sperrText').textContent = `Das Konto ${A.account()} ist für BWL-Analyse nicht freigeschaltet. Bitte mit dem BWL-Konto anmelden.`; }
+    else await oeffnen();
   }
+  async function oeffnen() {
+    sicht('ladenView');
+    state = Object.assign(newState(), await A.loadData() || {});
+    try { const a = JSON.parse(localStorage.getItem('bwl-ansicht') || '{}'); state.active = a.active || null; state.activePeriod = a.activePeriod || null; } catch (e) { /* Standardauswahl */ }
+    if (!state.companies.some(c => c.id === state.active)) state.active = state.activePeriod = null;
+    migrate(); offeneAenderung = false; enterApp();
+  }
+  async function boot() {
+    if (!window.isSecureContext || !crypto.subtle) { sicht('loginView'); msg('Die App muss über HTTPS geöffnet werden.'); return; }
+    if (window.top !== window.self) { sicht('ladenView'); msg('Die App kann nicht innerhalb einer anderen Seite angezeigt werden.'); return; }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    sicht('ladenView');
+    A.start(() => { if (state) { aufraeumen(); sicht('loginView'); msg('Die Anmeldung ist abgelaufen. Bitte erneut anmelden.'); } });
+    if (A.letzteAktivitaet() && Date.now() - A.letzteAktivitaet() > 30 * 60000) await A.lock();
+    try { await weiter(); } catch (e) { sicht('ladenView'); msg(A.deutsch(e)); $('#nochmal').hidden = false; }
+  }
+  $('#nochmal').onclick = () => location.reload();
 
-  $('#setupForm').addEventListener('submit', e => {
-    e.preventDefault(); msg('');
-    const u = $('#suUser').value.trim(), p1 = $('#suPw').value, p2 = $('#suPw2').value;
-    if (p1.length < 12) return msg('Das Passwort muss mindestens 12 Zeichen haben.');
-    if (p1 !== p2) return msg('Die Passwörter stimmen nicht überein.');
-    const t = A.newTotp(u);
-    pendingSetup = { u, p: p1, secret: t.secret };
-    const qr = window.qrcode(0, 'M'); qr.addData(t.uri); qr.make();
-    $('#qr').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
-    $('#otpLink').href = t.uri;
-    $('#otpSecret').textContent = t.secret.replace(/(.{4})/g, '$1 ').trim();
-    $('#setupForm').hidden = true; $('#totpSetup').hidden = false; $('#suCode').focus();
+  function formular(id, aktion) {
+    $(id).addEventListener('submit', async e => {
+      e.preventDefault(); const b = $(id + ' .primary'); if (b.disabled) return;
+      b.disabled = true; msg('');
+      try { await aktion(); } catch (err) { msg(A.deutsch(err)); } finally { b.disabled = false; }
+    });
+  }
+  formular('#loginForm', async () => { await A.login($('#liUser').value.trim(), $('#liPw').value); $('#liPw').value = ''; await weiter(); });
+  formular('#codeForm', async () => {
+    try { await A.checkCode($('#liCode').value); } catch (e) { $('#liCode').value = ''; $('#liCode').focus(); throw e; }
+    $('#qr').removeAttribute('src'); $('#otpLink').removeAttribute('href'); $('#otpSecret').textContent = '';
+    await weiter();
   });
-  $('#setupCodeForm').addEventListener('submit', async e => {
-    e.preventDefault(); msg('');
-    try {
-      await A.setup(pendingSetup.u, pendingSetup.p, pendingSetup.secret, $('#suCode').value);
-      pendingSetup = null;
-      state = newState(); await persist();
-      enterApp();
-    } catch (err) { msg(err.message); }
+  $('#liCode').addEventListener('input', () => { if (/^\d{3}\s?\d{3}$/.test($('#liCode').value)) $('#codeForm').requestSubmit(); });
+  formular('#neuPwForm', async () => {
+    if ($('#np1').value !== $('#np2').value) throw new Error('Die Passwörter stimmen nicht überein.');
+    await A.setzePasswort($('#np1').value); $('#neuPwForm').reset(); await weiter();
   });
-  $('#loginForm').addEventListener('submit', async e => {
-    e.preventDefault(); msg('');
-    const btn = e.submitter; if (btn) btn.disabled = true;
-    try {
-      if ($('#liUser').value.trim() !== await A.account()) throw new Error('Benutzername oder Passwort falsch.');
-      await A.checkPassword($('#liPw').value);
-      $('#loginForm').hidden = true; $('#codeForm').hidden = false; $('#liCode').value = ''; $('#liCode').focus();
-    } catch (err) { msg(err.message); } finally { if (btn) btn.disabled = false; }
-  });
-  $('#codeForm').addEventListener('submit', async e => {
-    e.preventDefault(); msg('');
-    try { await A.checkCode($('#liCode').value); state = await A.loadData() || newState(); migrate(); enterApp(); }
-    catch (err) { msg(err.message); }
-  });
-  $('#wipeBtn').addEventListener('click', async () => {
-    if (!confirm('Wirklich ALLE Daten und den Zugang auf diesem Gerät löschen? Dies kann nicht rückgängig gemacht werden.')) return;
-    await A.wipe(); location.reload();
-  });
+  $('#vergessen').onclick = async () => {
+    if (!$('#liUser').reportValidity()) return;
+    try { await A.vergessen($('#liUser').value.trim()); msg('Falls ein Zugang besteht, ist eine E-Mail mit einem Link unterwegs.', true); } catch (e) { msg(A.deutsch(e)); }
+  };
+  document.querySelectorAll('.abbrechen').forEach(b => { b.onclick = async () => { sicht('ladenView'); await A.lock(); location.replace(location.pathname); }; });
 
   function newState() { return { v: 1, settings: { layout: { ...DEFAULT_LAYOUT }, autolock: 10 }, companies: [], active: null, activePeriod: null }; }
-  function migrate() { (state.companies || []).forEach(c => { if (E.RF_ALIAS[c.rechtsform]) c.rechtsform = E.RF_ALIAS[c.rechtsform]; (c.periods || []).forEach(p => { if (!p.methode) p.methode = 'bilanz'; }); }); state.settings = state.settings || {}; state.settings.layout = Object.assign({ ...DEFAULT_LAYOUT }, state.settings.layout || {}); if (!state.settings.autolock) state.settings.autolock = 10; state.companies = state.companies || []; }
+  function migrate() { (state.companies || []).forEach(c => { if (E.RF_ALIAS[c.rechtsform]) c.rechtsform = E.RF_ALIAS[c.rechtsform]; (c.periods || []).forEach(p => { if (!p.methode) p.methode = 'bilanz'; }); }); state.settings = state.settings || {}; state.settings.layout = Object.assign(state.settings.layout || {}, { ...DEFAULT_LAYOUT, ...state.settings.layout }); if (!state.settings.autolock) state.settings.autolock = 10; state.companies = state.companies || []; }
 
-  let saveT = null;
-  function persist() { return A.saveData(state); }
-  function save() { clearTimeout(saveT); saveT = setTimeout(() => persist().catch(e => toast('Speichern fehlgeschlagen: ' + e.message)), 300); }
+  /* ---------- Speichern und Abgleich mit den anderen Geräten ---------- */
+  let saveT = null, offeneAenderung = false, laeuft = null;
+  const eingabeAktiv = () => !$('#modal').hidden || !!document.fullscreenElement || ($('#view').contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName));
+  function uebernehmen(daten) {
+    const wahl = { active: state.active, activePeriod: state.activePeriod };
+    A.uebernimm(state, { ...daten, ...wahl }); migrate();
+    if (!state.companies.some(c => c.id === state.active)) state.active = state.activePeriod = null;
+    applyLayout(); fillSelectors(); if (!eingabeAktiv()) render();
+  }
+  function persist() {
+    offeneAenderung = true;
+    if (!laeuft) laeuft = (async () => {
+      while (offeneAenderung && state) {
+        offeneAenderung = false;
+        const meins = A.ohneAuswahl(state);
+        let neu; try { neu = await A.saveData(meins); } catch (e) { offeneAenderung = true; throw e; }
+        if (neu && state) {
+          const jetzt = A.ohneAuswahl(state); uebernehmen(A.merge(meins, jetzt, neu));
+          if (JSON.stringify(jetzt) !== JSON.stringify(meins)) offeneAenderung = true;
+          toast('Änderungen von einem anderen Gerät wurden zusammengeführt.');
+        }
+      }
+    })().finally(() => { laeuft = null; });
+    return laeuft;
+  }
+  function speichern() {
+    clearTimeout(saveT);
+    persist().catch(() => { if (!state) return; toast('Noch nicht gespeichert – keine Verbindung. Neuer Versuch folgt.'); saveT = setTimeout(speichern, 10000); });
+  }
+  function save() { merkeAuswahl(); offeneAenderung = true; clearTimeout(saveT); saveT = setTimeout(speichern, 300); }
+  function merkeAuswahl() { localStorage.setItem('bwl-ansicht', JSON.stringify({ active: state.active, activePeriod: state.activePeriod })); }
+  async function abgleichen() {
+    if (!state || document.hidden || offeneAenderung || laeuft) return;
+    try {
+      const n = await A.neuerStand();
+      if (n && state && !offeneAenderung && !laeuft) { n.bestaetige(); uebernehmen(n.daten); toast('Neuer Stand von einem anderen Gerät übernommen.'); }
+    } catch (e) { /* nächster Versuch folgt */ }
+  }
+  setInterval(abgleichen, 30000);
+  window.addEventListener('online', () => { if (offeneAenderung && state) speichern(); else abgleichen(); });
+  window.addEventListener('beforeunload', e => { if (state && (offeneAenderung || laeuft)) e.preventDefault(); });
 
-  function lockApp() {
-    A.lock(); state = null; charts.forEach(c => c.destroy()); charts = [];
-    $('#view').innerHTML = ''; $('#app').hidden = true; $('#auth').hidden = false;
-    $('#loginView').hidden = false; $('#setupView').hidden = true; $('#loginForm').hidden = false; $('#codeForm').hidden = true; $('#liPw').value = ''; msg('');
+  function aufraeumen() {
+    clearTimeout(saveT); clearTimeout(idleT); state = null; offeneAenderung = false; charts.forEach(c => c.destroy()); charts = [];
+    closeModal(); $('#view').innerHTML = ''; $('#liPw').value = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  let sperrt = false;
+  async function lockApp() {
+    if (!state || sperrt) return;
+    sperrt = true; msg(''); sicht('ladenView');
+    // Erst speichern, dann abmelden: Ungespeichertes geht beim Sperren nicht verloren
+    while (state && (offeneAenderung || laeuft)) {
+      try { await persist(); } catch (e) { msg('Gesperrt. Die letzten Änderungen werden gespeichert, sobald wieder eine Verbindung besteht. Bitte die App so lange geöffnet lassen.'); await new Promise(r => setTimeout(r, 5000)); }
+    }
+    aufraeumen(); await A.lock(); sperrt = false; msg(''); sicht('loginView');
   }
   $('#lockBtn').addEventListener('click', lockApp);
 
   // Automatische Sperre bei Inaktivität
-  let idleT = null, hiddenAt = 0;
-  function resetIdle() { clearTimeout(idleT); if (A.unlocked() && state) idleT = setTimeout(lockApp, state.settings.autolock * 60000); }
+  let idleT = null;
+  const frist = () => state.settings.autolock * 60000;
+  const abgelaufen = () => A.letzteAktivitaet() && Date.now() - A.letzteAktivitaet() > frist();
+  function resetIdle() { if (!state || sperrt) return; if (abgelaufen()) return lockApp(); A.aktiv(); clearTimeout(idleT); idleT = setTimeout(lockApp, frist()); }
   ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hiddenAt = Date.now();
-    else if (A.unlocked() && state && hiddenAt && Date.now() - hiddenAt > state.settings.autolock * 60000) lockApp();
+    if (!state || sperrt) return;
+    if (document.hidden) { if (offeneAenderung) speichern(); }
+    else if (abgelaufen()) lockApp(); else abgleichen();
   });
 
   function enterApp() {
     $('#auth').hidden = true; $('#app').hidden = false;
-    $('#setupView').hidden = true; $('#loginView').hidden = true; msg('');
+    msg(''); A.aktiv();
     applyLayout(); fillSelectors(); go(state.companies.length ? 'dashboard' : 'data'); resetIdle();
   }
 
@@ -122,8 +176,8 @@
     if (res.length && !res.some(r => r.period.id === state.activePeriod) && !(state.activePeriod === RANGE && res.length > 1)) state.activePeriod = res[res.length - 1].period.id;
     ps.innerHTML = res.length ? res.map(r => `<option value="${r.period.id}" ${r.period.id === state.activePeriod ? 'selected' : ''}>${esc(r.period.label)}</option>`).join('') + (res.length > 1 ? `<option value="${RANGE}" ${state.activePeriod === RANGE ? 'selected' : ''}>Zeitraum ${esc(res[0].period.label)} – ${esc(res[res.length - 1].period.label)} (${res.length} Jahre)</option>` : '') : '<option>– keine Periode –</option>';
   }
-  $('#companySel').addEventListener('change', e => { state.active = e.target.value; state.activePeriod = null; save(); fillSelectors(); render(); });
-  $('#periodSel').addEventListener('change', e => { state.activePeriod = e.target.value; save(); render(); });
+  $('#companySel').addEventListener('change', e => { state.active = e.target.value; state.activePeriod = null; fillSelectors(); merkeAuswahl(); render(); });
+  $('#periodSel').addEventListener('change', e => { state.activePeriod = e.target.value; merkeAuswahl(); render(); });
   $('#newCompanyBtn').addEventListener('click', () => {
     const name = prompt('Name des Unternehmens:'); if (!name) return;
     const c = { id: uid(), name: name.trim(), rechtsform: 'GmbH', hebesatz: '', sitz: '', periods: [] };
@@ -132,7 +186,7 @@
 
   /* ================= Navigation ================= */
   document.querySelectorAll('#nav button[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
-  function go(v) { view = v; document.querySelectorAll('#nav button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v)); render(); window.scrollTo(0, 0); }
+  function go(v) { view = v; document.querySelectorAll('#nav button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v)); render(); window.scrollTo(0, 0); abgleichen(); }
 
   function render() {
     charts.forEach(c => c.destroy()); charts = [];
@@ -460,11 +514,12 @@
         <p class="small">Standard: Farben und Schrift Ihres GCF-Folienmasters (Rot FF0000, Anthrazit 262626, Calibri) und Ihr Logo. PDF-Berichte verwenden die frei lizenzierte Schrift Carlito (metrisch identisch mit Calibri), weil Calibri nicht eingebettet werden darf.</p>
       </div>
       <div class="card"><h2>Sicherheit</h2>
+        <p class="small">Angemeldet als ${esc(A.account())}</p>
         <label>Automatisch sperren nach (Minuten Inaktivität)<input id="sLock" type="number" min="1" max="120" value="${state.settings.autolock}"></label>
         <details><summary>Passwort ändern</summary><form id="pwForm"><label>Bisheriges Passwort<input type="password" id="pwOld" autocomplete="current-password" required></label><label>Neues Passwort (mind. 12 Zeichen)<input type="password" id="pwNew" autocomplete="new-password" minlength="12" required></label><button class="btn small primary">Ändern</button></form></details>
       </div>
-      <div class="card"><h2>Sicherung und Übertragung auf andere Geräte</h2>
-        <p class="small">Die Daten liegen nur auf diesem Gerät. Zur Übertragung auf iPhone, iPad oder Mac eine verschlüsselte Sicherung erstellen (z. B. über iCloud Drive) und auf dem anderen Gerät importieren.</p>
+      <div class="card"><h2>Sicherung</h2>
+        <p class="small">iPhone, iPad und Mac arbeiten mit demselben Datenstand, eine Übertragung ist nicht nötig. Die verschlüsselte Sicherung schützt vor versehentlichem Löschen; bitte regelmäßig erstellen und z. B. in iCloud Drive ablegen.</p>
         <button class="btn small" id="bkExp">Verschlüsselte Sicherung erstellen</button>
         <label class="btn small" style="display:inline-flex;color:inherit">Sicherung importieren<input type="file" id="bkImp" accept=".bwlbackup,application/json" hidden></label>
       </div>
@@ -476,8 +531,8 @@
     $('#lLogoReset').onclick = () => { setL('logo', ''); render(); };
     $('#sLock').onchange = e => { state.settings.autolock = Math.max(1, Math.min(120, +e.target.value || 10)); save(); resetIdle(); };
     $('#pwForm').onsubmit = async e => { e.preventDefault(); try { if ($('#pwNew').value.length < 12) throw new Error('Mindestens 12 Zeichen.'); await A.changePassword($('#pwOld').value, $('#pwNew').value); toast('Passwort geändert.'); e.target.reset(); } catch (err) { toast(err.message); } };
-    $('#bkExp').onclick = async () => { const pw = prompt('Passwort für die Sicherungsdatei (mind. 12 Zeichen):'); if (!pw || pw.length < 12) return toast('Abgebrochen – Passwort zu kurz.'); const txt = await A.exportBackup(state, pw); X.deliver(new Blob([txt], { type: 'application/json' }), `BWL-Analyse_Sicherung_${new Date().toISOString().slice(0, 10)}.bwlbackup`); };
-    $('#bkImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const pw = prompt('Passwort der Sicherungsdatei:'); if (!pw) return; try { const data = await A.importBackup(await f.text(), pw); if (!confirm('Aktuelle Daten durch die Sicherung ersetzen?')) return; state = data; migrate(); await persist(); applyLayout(); fillSelectors(); toast('Sicherung importiert.'); render(); } catch (err) { toast(err.message); } };
+    $('#bkExp').onclick = async () => { const pw = prompt('Passwort für die Sicherungsdatei (mind. 12 Zeichen):'); if (!pw || pw.length < 12) return toast('Abgebrochen – Passwort zu kurz.'); const txt = await A.exportBackup(A.ohneAuswahl(state), pw); X.deliver(new Blob([txt], { type: 'application/json' }), `BWL-Analyse_Sicherung_${new Date().toISOString().slice(0, 10)}.bwlbackup`); };
+    $('#bkImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const pw = prompt('Passwort der Sicherungsdatei:'); if (!pw) return; try { const data = await A.importBackup(await f.text(), pw); if (!Array.isArray(data.companies)) throw new Error('Die Sicherung enthält keine Daten.'); if (!confirm('Aktuelle Daten auf allen Geräten durch die Sicherung ersetzen?')) return; A.uebernimm(state, Object.assign(newState(), data)); migrate(); applyLayout(); fillSelectors(); merkeAuswahl(); render(); await persist(); toast('Sicherung importiert.'); } catch (err) { toast(err.message); } };
   }
 
   boot();
