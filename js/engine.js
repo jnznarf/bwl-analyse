@@ -56,20 +56,34 @@
     { key: 'g_ertst', label: '14. Steuern vom Einkommen und vom Ertrag', group: 'GuV', ref: '§ 275 Abs. 2 Nr. 14 HGB', syn: ['steuern vom einkommen und vom ertrag', 'ertragsteuern'] },
     { key: 'g_sonstst', label: '16. Sonstige Steuern', group: 'GuV', ref: '§ 275 Abs. 2 Nr. 16 HGB', syn: ['sonstige steuern'] },
     { key: 'g_jue_lt', label: '17. Jahresüberschuss/-fehlbetrag lt. Abschluss (nur zur Kontrolle)', group: 'GuV', ref: '§ 275 Abs. 2 Nr. 17 HGB', syn: ['jahresüberschuss', 'jahresfehlbetrag'] },
-    // Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG) – Zufluss-/Abflussprinzip (§ 11 EStG)
-    { key: 'e_einnahmen', label: 'Betriebseinnahmen ohne Umsatzsteuer', group: 'EUER_E', ref: '§ 4 Abs. 3 S. 1 EStG', syn: ['betriebseinnahmen'] },
-    { key: 'e_ust', label: 'Vereinnahmte Umsatzsteuer und vom Finanzamt erstattete Umsatzsteuer', group: 'EUER_E', ref: '§ 4 Abs. 3, § 11 Abs. 1 EStG', syn: ['vereinnahmte umsatzsteuer'] },
-    { key: 'e_wert', label: 'Unentgeltliche Wertabgaben (z. B. private Kfz-Nutzung, Sachentnahmen)', group: 'EUER_E', ref: '§ 4 Abs. 1 S. 2, § 6 Abs. 1 Nr. 4 EStG', syn: ['unentgeltliche wertabgaben', 'private kfz-nutzung'] },
-    { key: 'e_waren', label: 'Waren, Roh- und Hilfsstoffe, bezogene Fremdleistungen', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['waren, roh', 'wareneinkauf', 'fremdleistungen'] },
-    { key: 'e_pers', label: 'Personalaufwand (Löhne, Gehälter, gesetzliche soziale Aufwendungen)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['löhne und gehälter', 'löhne, gehälter'] },
-    { key: 'e_afa', label: 'Absetzung für Abnutzung (AfA) und geringwertige Wirtschaftsgüter', group: 'EUER_A', ref: '§ 4 Abs. 3 S. 3, § 6 Abs. 2, § 7 EStG', syn: ['absetzung für abnutzung'] },
-    { key: 'e_raum', label: 'Raumkosten (Miete, Pacht, Nebenkosten)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['raumkosten'] },
-    { key: 'e_kfz', label: 'Kraftfahrzeugkosten', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['kraftfahrzeugkosten', 'kfz-kosten'] },
-    { key: 'e_zins', label: 'Schuldzinsen', group: 'EUER_A', ref: '§ 4 Abs. 4, Abs. 4a EStG', syn: ['schuldzinsen'] },
-    { key: 'e_uebrige', label: 'Übrige Betriebsausgaben (ohne Gewerbesteuer – keine Betriebsausgabe, § 4 Abs. 5b EStG)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['übrige betriebsausgaben', 'sonstige betriebsausgaben'] },
-    { key: 'e_ust_aus', label: 'Gezahlte Vorsteuer und an das Finanzamt gezahlte Umsatzsteuer', group: 'EUER_A', ref: '§ 4 Abs. 3, § 11 Abs. 2 EStG', syn: ['gezahlte vorsteuer', 'an das finanzamt gezahlte umsatzsteuer'] },
+    // Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG) – Zufluss-/Abflussprinzip (§ 11 EStG).
+    // Gliederung und Reihenfolge entsprechen der Einnahmen-Ausgaben-BWA (DATEV), damit BWA-Werte 1 : 1 übernommen werden können.
+    { key: 'e_einnahmen', short: 'Erlöse aus betrieblicher Tätigkeit', label: 'Erlöse aus betrieblicher Tätigkeit (Betriebseinnahmen ohne Umsatzsteuer)', group: 'EUER_E', ref: '§ 4 Abs. 3 S. 1 EStG', syn: ['betriebseinnahmen', 'erlöse aus betrieblicher tätigkeit'] },
+    { key: 'e_sonst_erl', short: 'Sonstige Erlöse', label: 'Sonstige Erlöse (ohne Umsatzsteuer)', group: 'EUER_E', ref: '§ 4 Abs. 3 S. 1 EStG', syn: ['sonstige erlöse'] },
+    { key: 'e_ust', short: 'Umsatzsteuer (vereinnahmt/erstattet)', label: 'Vereinnahmte Umsatzsteuer und vom Finanzamt erstattete Umsatzsteuer', group: 'EUER_E', ref: '§ 4 Abs. 3, § 11 Abs. 1 EStG', syn: ['vereinnahmte umsatzsteuer', 'umsatzsteuer-erstattung'] },
+    { key: 'e_wert', short: 'Unentgeltliche Wertabgaben', label: 'Unentgeltliche Wertabgaben (z. B. private Kfz-Nutzung, Sachentnahmen)', group: 'EUER_E', ref: '§ 4 Abs. 1 S. 2, § 6 Abs. 1 Nr. 4 EStG', syn: ['unentgeltliche wertabgaben', 'private kfz-nutzung'] },
+    { key: 'e_anz_erh', short: 'Erhaltene Anzahlungen', label: 'Erhaltene Anzahlungen', group: 'EUER_E', ref: '§ 11 Abs. 1 EStG', syn: ['erhaltene anzahlungen'] },
+    { key: 'e_ford', short: 'abzgl. Zugang Forderungen', label: 'Korrektur: abzüglich Zugang Forderungen (Erlöse noch nicht zugeflossen) – Wert wie in der BWA, negativ = Abgang', group: 'EUER_E', ref: '§ 11 Abs. 1 S. 1 EStG', syn: ['zugang forderungen'] },
+    { key: 'e_waren', short: 'Material-/Wareneinkauf', label: 'Material-/Wareneinkauf (Waren, Roh- und Hilfsstoffe)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['waren, roh', 'wareneinkauf'] },
+    { key: 'e_fremd', short: 'Fremdleistungen', label: 'Bezogene Fremdleistungen', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['fremdleistungen'] },
+    { key: 'e_pers', short: 'Personalkosten', label: 'Personalaufwand (Löhne, Gehälter, gesetzliche soziale Aufwendungen)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['löhne und gehälter', 'löhne, gehälter'] },
+    { key: 'e_raum', short: 'Raumkosten', label: 'Raumkosten (Miete, Pacht, Nebenkosten)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['raumkosten'] },
+    { key: 'e_steuvers', short: 'Steuern/Versicherungen/Beiträge', label: 'Steuern, Versicherungen, Beiträge (betrieblich; Gewerbesteuer ist keine Betriebsausgabe)', group: 'EUER_A', ref: '§ 4 Abs. 4, Abs. 5b EStG', syn: ['steuern/versicherungen/beiträge', 'versicherungen, beiträge'] },
+    { key: 'e_kfz', short: 'Fahrzeugkosten', label: 'Kraftfahrzeugkosten', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['kraftfahrzeugkosten', 'kfz-kosten', 'fahrzeugkosten'] },
+    { key: 'e_werb', short: 'Werbe-/Reisekosten', label: 'Werbe- und Reisekosten', group: 'EUER_A', ref: '§ 4 Abs. 4, Abs. 5 EStG', syn: ['werbe-/reisekosten', 'werbe- und reisekosten'] },
+    { key: 'e_warenabg', short: 'Kosten Warenabgabe', label: 'Kosten der Warenabgabe', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['kosten warenabgabe', 'kosten der warenabgabe'] },
+    { key: 'e_instand', short: 'Instandhaltung/Werkzeuge', label: 'Instandhaltung, Werkzeuge', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['instandhaltung'] },
+    { key: 'e_afa', short: 'Abschreibungen', label: 'Absetzung für Abnutzung (AfA) und geringwertige Wirtschaftsgüter', group: 'EUER_A', ref: '§ 4 Abs. 3 S. 3, § 6 Abs. 2, § 7 EStG', syn: ['absetzung für abnutzung'] },
+    { key: 'e_zins', short: 'Schuldzinsen', label: 'Schuldzinsen', group: 'EUER_A', ref: '§ 4 Abs. 4, Abs. 4a EStG', syn: ['schuldzinsen'] },
+    { key: 'e_uebrige', short: 'Verschiedene/übrige Kosten', label: 'Übrige Betriebsausgaben / verschiedene Kosten (ohne Gewerbesteuer – keine Betriebsausgabe, § 4 Abs. 5b EStG)', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['übrige betriebsausgaben', 'sonstige betriebsausgaben', 'verschiedene kosten'] },
+    { key: 'e_anz_gel', short: 'Geleistete Anzahlungen', label: 'Geleistete Anzahlungen', group: 'EUER_A', ref: '§ 11 Abs. 2 EStG', syn: ['geleistete anzahlungen'] },
+    { key: 'e_anlabg', short: 'Buchwert Anlagenabgänge', label: 'Buchwert Anlagenabgänge (Restbuchwert ausgeschiedener Wirtschaftsgüter)', group: 'EUER_A', ref: '§ 4 Abs. 3 EStG', syn: ['buchwert anlagenabgänge', 'anlagenabgänge'] },
+    { key: 'e_sonst_aufw', short: 'Sonstige Aufwendungen', label: 'Sonstige Aufwendungen', group: 'EUER_A', ref: '§ 4 Abs. 4 EStG', syn: ['sonstige aufwendungen'] },
+    { key: 'e_ust_aus', short: 'Vorsteuer und USt-Zahlungen', label: 'Gezahlte Vorsteuer und an das Finanzamt gezahlte Umsatzsteuer', group: 'EUER_A', ref: '§ 4 Abs. 3, § 11 Abs. 2 EStG', syn: ['gezahlte vorsteuer', 'an das finanzamt gezahlte umsatzsteuer', 'umsatzsteuer-zahlung'] },
+    { key: 'e_kalk', short: 'abzgl. kalkulatorische Kosten', label: 'Korrektur: abzüglich verrechnete kalkulatorische Kosten (ohne Abfluss, keine Betriebsausgaben)', group: 'EUER_A', ref: '§ 4 Abs. 4, § 11 Abs. 2 EStG', syn: ['kalkulatorische kosten'] },
+    { key: 'e_verb', short: 'abzgl. Zugang Verbindlichkeiten', label: 'Korrektur: abzüglich Zugang Verbindlichkeiten (Ausgaben noch nicht abgeflossen) – Wert wie in der BWA, negativ = Abgang', group: 'EUER_A', ref: '§ 11 Abs. 2 S. 1 EStG', syn: ['zugang verbindlichkeiten'] },
     { key: 'e_nab', label: 'davon: nicht abziehbare Betriebsausgaben (in den Ausgaben oben enthalten, z. B. nicht abziehbarer Teil der Bewirtungskosten)', group: 'EUER_A', ref: '§ 4 Abs. 5 EStG', syn: ['nicht abziehbare betriebsausgaben'] },
-    { key: 'e_gewinn_lt', label: 'Gewinn/Verlust lt. Einnahmenüberschussrechnung (nur zur Kontrolle)', group: 'EUER_A', ref: '§ 4 Abs. 3 EStG', syn: ['gewinn lt. einnahmenüberschussrechnung', 'gewinn/verlust lt'] },
+    { key: 'e_gewinn_lt', label: 'Gewinn/Verlust lt. EÜR bzw. vorläufiges Ergebnis lt. BWA (nur zur Kontrolle)', group: 'EUER_A', ref: '§ 4 Abs. 3 EStG', syn: ['gewinn lt. einnahmenüberschussrechnung', 'gewinn/verlust lt', 'vorläufiges betriebswirt'] },
     // Steuerliche Zusatzangaben (optional)
     { key: 's_entgelt_schulden', label: 'Entgelte für Schulden (gewerbesteuerlich)', group: 'Steuer', ref: '§ 8 Nr. 1 Buchst. a GewStG', syn: ['entgelte für schulden'] },
     { key: 's_miete_bew', label: 'Miet- und Pachtzinsen (inkl. Leasingraten) für bewegliche Wirtschaftsgüter des Anlagevermögens', group: 'Steuer', ref: '§ 8 Nr. 1 Buchst. d GewStG', syn: ['mieten bewegliche', 'leasing'] },
@@ -129,6 +143,9 @@
   const defaultMethode = rfId => (RF[rfId] || {}).kaufmann ? 'bilanz' : 'euer';
   const modeOf = p => p && p.methode === 'euer' ? 'euer' : 'bilanz';
 
+  // Kostenzeilen der EÜR (Reihenfolge wie Einnahmen-Ausgaben-BWA) – Summe = „Summe der Kosten“
+  const EUER_KOSTEN = ['e_waren', 'e_fremd', 'e_pers', 'e_raum', 'e_steuvers', 'e_kfz', 'e_werb', 'e_warenabg', 'e_instand', 'e_afa', 'e_zins', 'e_uebrige'];
+
   /* ---------- Hilfen ---------- */
   const n = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? 0 : +v;
   const has = (p, k) => p[k] !== null && p[k] !== undefined && p[k] !== '' && !isNaN(+p[k]);
@@ -141,14 +158,17 @@
     if (d.mode === 'euer') {
       // Einnahmenüberschussrechnung: keine Bilanzgrößen
       ['AV', 'UV', 'aktiva', 'EK', 'RST', 'VB', 'passiva', 'FK', 'kFK', 'lFK'].forEach(k => d[k] = 0);
-      d.EIN = n(p.e_einnahmen) + n(p.e_ust) + n(p.e_wert);
-      d.AUS = n(p.e_waren) + n(p.e_pers) + n(p.e_afa) + n(p.e_raum) + n(p.e_kfz) + n(p.e_zins) + n(p.e_uebrige) + n(p.e_ust_aus);
+      d.ERL = n(p.e_einnahmen) + n(p.e_sonst_erl);                       // Summe der Erlöse (ohne USt)
+      d.KOST = EUER_KOSTEN.reduce((a, k) => a + n(p[k]), 0);               // Summe der Kosten
+      d.EIN = d.ERL + n(p.e_ust) + n(p.e_wert) + n(p.e_anz_erh) - n(p.e_ford);
+      d.AUS = d.KOST + n(p.e_anz_gel) + n(p.e_anlabg) + n(p.e_sonst_aufw) + n(p.e_ust_aus) - n(p.e_kalk) - n(p.e_verb);
       d.JUE = d.EIN - d.AUS;               // Überschuss lt. EÜR
+      d.ERGK = d.ERL - d.KOST;             // Erlöse abzgl. Kosten (ohne USt-, Anzahlungs- und Zahlungszeitpunkt-Korrekturen)
       d.STGEW = d.JUE + n(p.e_nab);         // zzgl. nicht abziehbarer Betriebsausgaben (§ 4 Abs. 5 EStG)
       d.EBT = d.STGEW;
       d.EBIT = d.JUE + n(p.e_zins);
       d.EBITDA = d.EBIT + n(p.e_afa);
-      d.UMS = n(p.e_einnahmen); d.GL = d.UMS; d.BASIS = d.UMS;
+      d.UMS = d.ERL; d.GL = d.UMS; d.BASIS = d.UMS;
       d.PERS = n(p.e_pers); d.ABSCHR = n(p.e_afa); d.ZINS = n(p.e_zins);
       return d;
     }
@@ -204,7 +224,7 @@
     { id: 'ebt', cat: 'Ergebnis', name: 'Ergebnis vor Ertragsteuern', unit: 'eur', formula: 'Jahresergebnis + Steuern vom Einkommen und vom Ertrag (Nr. 14)', calc: (p, d) => d.EBT },
     { id: 'jue', cat: 'Ergebnis', name: 'Jahresergebnis / Gewinn (berechnet)', unit: 'eur', modes: ['bilanz', 'euer'], formula: 'Bilanzierung: Saldo § 275 Abs. 2 Nr. 1–16 HGB; EÜR: Betriebseinnahmen − Betriebsausgaben (§ 4 Abs. 3 EStG)', calc: (p, d) => d.JUE },
     // Rentabilität
-    { id: 'ur', cat: 'Rentabilität', name: 'Umsatzrentabilität', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Jahresergebnis ÷ Umsatzerlöse (EÜR: Gewinn ÷ Betriebseinnahmen ohne USt)', calc: (p, d) => div(d.JUE, d.UMS) },
+    { id: 'ur', cat: 'Rentabilität', name: 'Umsatzrentabilität', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Jahresergebnis ÷ Umsatzerlöse (EÜR: Gewinn ÷ Summe der Erlöse ohne USt)', calc: (p, d) => div(d.JUE, d.UMS) },
     { id: 'ebitm', cat: 'Rentabilität', name: 'EBIT-Marge', unit: 'pct', formula: 'EBIT ÷ Umsatzerlöse', calc: (p, d) => div(d.EBIT, n(p.g_umsatz)) },
     { id: 'ekr', cat: 'Rentabilität', name: 'Eigenkapitalrentabilität', unit: 'pct', formula: 'Jahresergebnis ÷ Eigenkapital zum Stichtag', calc: (p, d) => d.EK > 0 ? div(d.JUE, d.EK) : null, note: 'Stichtagswert statt Durchschnittskapital; bei EK ≤ 0 nicht ermittelbar.' },
     { id: 'gkr', cat: 'Rentabilität', name: 'Gesamtkapitalrentabilität', unit: 'pct', formula: '(Jahresergebnis + Zinsen und ähnliche Aufwendungen) ÷ Bilanzsumme', calc: (p, d) => div(d.JUE + n(p.g_zinsaufw), d.aktiva) },
@@ -212,8 +232,8 @@
     // Aufwandsstruktur
     { id: 'rq', cat: 'Aufwandsstruktur', name: 'Rohertragsquote', unit: 'pct', formula: 'Rohertrag ÷ Gesamtleistung', calc: (p, d) => div(d.GL - n(p.g_mat), d.GL) },
     { id: 'maq', cat: 'Aufwandsstruktur', name: 'Materialaufwandsquote', unit: 'pct', formula: 'Materialaufwand ÷ Gesamtleistung', calc: (p, d) => div(n(p.g_mat), d.GL) },
-    { id: 'paq', cat: 'Aufwandsstruktur', name: 'Personalaufwandsquote', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Personalaufwand ÷ Gesamtleistung (EÜR: ÷ Betriebseinnahmen ohne USt)', calc: (p, d) => div(d.PERS, d.BASIS) },
-    { id: 'abq', cat: 'Aufwandsstruktur', name: 'Abschreibungsquote', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Abschreibungen (Nr. 7) ÷ Gesamtleistung (EÜR: AfA ÷ Betriebseinnahmen ohne USt)', calc: (p, d) => div(d.ABSCHR, d.BASIS) },
+    { id: 'paq', cat: 'Aufwandsstruktur', name: 'Personalaufwandsquote', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Personalaufwand ÷ Gesamtleistung (EÜR: ÷ Summe der Erlöse ohne USt)', calc: (p, d) => div(d.PERS, d.BASIS) },
+    { id: 'abq', cat: 'Aufwandsstruktur', name: 'Abschreibungsquote', unit: 'pct', modes: ['bilanz', 'euer'], formula: 'Abschreibungen (Nr. 7) ÷ Gesamtleistung (EÜR: AfA ÷ Summe der Erlöse ohne USt)', calc: (p, d) => div(d.ABSCHR, d.BASIS) },
     { id: 'sbaq', cat: 'Aufwandsstruktur', name: 'Quote sonstige betriebliche Aufwendungen', unit: 'pct', formula: 'Sonstige betriebliche Aufwendungen ÷ Gesamtleistung', calc: (p, d) => div(n(p.g_sba), d.GL) },
     // Finanzkraft
     { id: 'cf', cat: 'Finanzkraft', name: 'Cashflow (vereinfacht)', unit: 'eur', modes: ['bilanz', 'euer'], formula: 'Jahresergebnis + Abschreibungen (Nr. 7 und Nr. 12) + Veränderung Pensionsrückstellungen ggü. Vorperiode (EÜR: Gewinn + AfA)', calc: (p, d, prev) => d.JUE + d.ABSCHR + (d.mode === 'bilanz' ? n(p.g_finabschr) + (prev && modeOf(prev) === 'bilanz' ? n(p.p_rst_pens) - n(prev.p_rst_pens) : 0) : 0), note: 'Vereinfachte indirekte Ermittlung; keine Kapitalflussrechnung nach DRS 21. Bei EÜR: AfA ist nicht zahlungswirksam, Anschaffungsauszahlungen für Anlagegüter sind nicht berücksichtigt.' },
@@ -224,16 +244,22 @@
     { id: 'lager', cat: 'Umschlag', name: 'Lagerdauer', unit: 'days', formula: 'Vorräte ÷ Materialaufwand × Tage der Periode', calc: (p, d) => div(n(p.a_vorr), n(p.g_mat)) === null ? null : div(n(p.a_vorr), n(p.g_mat)) * d.tage },
     { id: 'ku', cat: 'Umschlag', name: 'Kapitalumschlag', unit: 'x', formula: 'Umsatzerlöse ÷ Bilanzsumme', calc: (p, d) => div(n(p.g_umsatz), d.aktiva) },
     // Produktivität
-    { id: 'uma', cat: 'Produktivität', name: 'Umsatz je Arbeitnehmer', unit: 'eur', modes: ['bilanz', 'euer'], formula: 'Umsatzerlöse bzw. Betriebseinnahmen ohne USt ÷ Arbeitnehmer im Jahresdurchschnitt', calc: (p, d) => has(p, 'mitarbeiter') && n(p.mitarbeiter) > 0 ? d.UMS / n(p.mitarbeiter) : null },
+    { id: 'uma', cat: 'Produktivität', name: 'Umsatz je Arbeitnehmer', unit: 'eur', modes: ['bilanz', 'euer'], formula: 'Umsatzerlöse bzw. Summe der Erlöse ohne USt ÷ Arbeitnehmer im Jahresdurchschnitt', calc: (p, d) => has(p, 'mitarbeiter') && n(p.mitarbeiter) > 0 ? d.UMS / n(p.mitarbeiter) : null },
     { id: 'pma', cat: 'Produktivität', name: 'Personalaufwand je Arbeitnehmer', unit: 'eur', modes: ['bilanz', 'euer'], formula: 'Personalaufwand ÷ Arbeitnehmer im Jahresdurchschnitt', calc: (p, d) => has(p, 'mitarbeiter') && n(p.mitarbeiter) > 0 ? d.PERS / n(p.mitarbeiter) : null },
-    // nur Einnahmenüberschussrechnung
-    { id: 'e_ein', cat: 'Ergebnis', name: 'Betriebseinnahmen ohne Umsatzsteuer', unit: 'eur', modes: ['euer'], formula: 'Betriebseinnahmen ohne USt (zugeflossen, § 11 Abs. 1 EStG)', calc: p => n(p.e_einnahmen) },
-    { id: 'e_aus', cat: 'Ergebnis', name: 'Betriebsausgaben gesamt', unit: 'eur', modes: ['euer'], formula: 'Summe der erfassten Betriebsausgaben inkl. gezahlter Vorsteuer/USt (abgeflossen, § 11 Abs. 2 EStG)', calc: (p, d) => d.AUS },
+    // nur Einnahmenüberschussrechnung (Bezugsgröße der Quoten: Summe der Erlöse ohne USt – entspricht „% Ges.-Erlöse“ der BWA)
+    { id: 'e_ein', cat: 'Ergebnis', name: 'Summe der Erlöse (ohne Umsatzsteuer)', unit: 'eur', modes: ['euer'], formula: 'Erlöse aus betrieblicher Tätigkeit + sonstige Erlöse, jeweils ohne USt', calc: (p, d) => d.ERL },
+    { id: 'e_kost', cat: 'Ergebnis', name: 'Summe der Kosten', unit: 'eur', modes: ['euer'], formula: 'Summe der Kostenzeilen (Material/Waren bis verschiedene Kosten, einschließlich AfA) – ohne Vorsteuer/USt-Zahlungen, Anzahlungen, Anlagenabgänge und Zahlungszeitpunkt-Korrekturen', calc: (p, d) => d.KOST },
+    { id: 'e_ergk', cat: 'Ergebnis', name: 'Erlöse abzüglich Kosten', unit: 'eur', modes: ['euer'], formula: 'Summe der Erlöse − Summe der Kosten (ohne Umsatzsteuer und ohne Zu-/Abflusskorrekturen)', calc: (p, d) => d.ERGK, note: 'Eigene Hilfsgröße dieser App, gesetzlich nicht definiert; zeigt das Ergebnis ohne Umsatzsteuer- und Zahlungszeitpunkt-Effekte.' },
+    { id: 'e_aus', cat: 'Ergebnis', name: 'Betriebsausgaben gesamt', unit: 'eur', modes: ['euer'], formula: 'Summe der Kosten + geleistete Anzahlungen + Buchwert Anlagenabgänge + sonstige Aufwendungen + gezahlte Vorsteuer/USt − Korrekturen (abgeflossen, § 11 Abs. 2 EStG)', calc: (p, d) => d.AUS },
     { id: 'e_stgew', cat: 'Ergebnis', name: 'Gewinn zzgl. nicht abziehbarer Betriebsausgaben', unit: 'eur', modes: ['euer'], formula: 'Überschuss + nicht abziehbare Betriebsausgaben (§ 4 Abs. 5 EStG)', calc: (p, d) => d.STGEW },
-    { id: 'e_wq', cat: 'Aufwandsstruktur', name: 'Waren-/Fremdleistungsquote', unit: 'pct', modes: ['euer'], formula: 'Waren, Roh-/Hilfsstoffe, Fremdleistungen ÷ Betriebseinnahmen ohne USt', calc: (p, d) => div(n(p.e_waren), d.BASIS) },
-    { id: 'e_rq', cat: 'Aufwandsstruktur', name: 'Raumkostenquote', unit: 'pct', modes: ['euer'], formula: 'Raumkosten ÷ Betriebseinnahmen ohne USt', calc: (p, d) => div(n(p.e_raum), d.BASIS) },
-    { id: 'e_kq', cat: 'Aufwandsstruktur', name: 'Kfz-Kostenquote', unit: 'pct', modes: ['euer'], formula: 'Kraftfahrzeugkosten ÷ Betriebseinnahmen ohne USt', calc: (p, d) => div(n(p.e_kfz), d.BASIS) },
-    { id: 'e_sq', cat: 'Aufwandsstruktur', name: 'Quote übrige Betriebsausgaben', unit: 'pct', modes: ['euer'], formula: 'Übrige Betriebsausgaben ÷ Betriebseinnahmen ohne USt', calc: (p, d) => div(n(p.e_uebrige), d.BASIS) }
+    { id: 'e_kostq', cat: 'Aufwandsstruktur', name: 'Kostenquote', unit: 'pct', modes: ['euer'], formula: 'Summe der Kosten ÷ Summe der Erlöse', calc: (p, d) => div(d.KOST, d.BASIS) },
+    { id: 'e_wq', cat: 'Aufwandsstruktur', name: 'Material-/Fremdleistungsquote', unit: 'pct', modes: ['euer'], formula: '(Material-/Wareneinkauf + Fremdleistungen) ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_waren) + n(p.e_fremd), d.BASIS) },
+    { id: 'e_rq', cat: 'Aufwandsstruktur', name: 'Raumkostenquote', unit: 'pct', modes: ['euer'], formula: 'Raumkosten ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_raum), d.BASIS) },
+    { id: 'e_vq', cat: 'Aufwandsstruktur', name: 'Quote Steuern/Versicherungen/Beiträge', unit: 'pct', modes: ['euer'], formula: 'Steuern, Versicherungen, Beiträge ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_steuvers), d.BASIS) },
+    { id: 'e_kq', cat: 'Aufwandsstruktur', name: 'Kfz-Kostenquote', unit: 'pct', modes: ['euer'], formula: 'Fahrzeugkosten ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_kfz), d.BASIS) },
+    { id: 'e_werbq', cat: 'Aufwandsstruktur', name: 'Werbe-/Reisekostenquote', unit: 'pct', modes: ['euer'], formula: 'Werbe- und Reisekosten ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_werb), d.BASIS) },
+    { id: 'e_iq', cat: 'Aufwandsstruktur', name: 'Instandhaltungsquote', unit: 'pct', modes: ['euer'], formula: 'Instandhaltung, Werkzeuge ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_instand), d.BASIS) },
+    { id: 'e_sq', cat: 'Aufwandsstruktur', name: 'Quote verschiedene/übrige Kosten', unit: 'pct', modes: ['euer'], formula: 'Verschiedene/übrige Kosten ÷ Summe der Erlöse', calc: (p, d) => div(n(p.e_uebrige), d.BASIS) }
   ];
   KPIS.forEach(k => { if (!k.modes) k.modes = ['bilanz']; });
   const KPI = Object.fromEntries(KPIS.map(k => [k.id, k]));
@@ -310,9 +336,13 @@
       } else if (rf.ek) {
         out.push({ level: 'hinweis', title: 'Einzelkaufmann: Buchführungspflicht prüfen', text: 'Einzelkaufleute sind grundsätzlich nach § 238 Abs. 1 HGB buchführungspflichtig; eine Einnahmenüberschussrechnung ist nur bei Befreiung nach § 241a HGB möglich. Die aktuellen Schwellenwerte des § 241a HGB kann ich nicht nachschlagen – bitte prüfen.', ref: '§ 4 Abs. 3 S. 1 EStG; §§ 238, 241a HGB', unverified: true });
       }
-      if (has(p, 'e_gewinn_lt') && Math.abs(n(p.e_gewinn_lt) - d.JUE) > 1) {
-        out.push({ level: 'warnung', title: 'Gewinn weicht ab', text: `Berechnet: ${fmt(d.JUE)}, lt. Einnahmenüberschussrechnung: ${fmt(n(p.e_gewinn_lt))}. Vermutlich fehlen Positionen oder Vorzeichen sind vertauscht (Ausgaben positiv eingeben). Hinweis: Hinzurechnungen nicht abziehbarer Betriebsausgaben sind im berechneten Wert nicht enthalten.`, ref: '§ 4 Abs. 3 EStG' });
+      if (p.quelle && /bwa/i.test(p.quelle)) {
+        out.push({ level: 'hinweis', title: 'Datengrundlage: betriebswirtschaftliche Auswertung (BWA)', text: `Die Werte stammen aus ${p.quelle}. Eine BWA ist eine gesetzlich nicht geregelte, vorläufige Auswertung der laufenden Buchführung. Abschlussbuchungen (z. B. Abschreibungen, Entnahmen und unentgeltliche Wertabgaben, nicht abziehbare Betriebsausgaben) können zu einem anderen Gewinn führen als in der Einnahmenüberschussrechnung, die nach amtlich vorgeschriebenem Datensatz an das Finanzamt übermittelt wird. Alle Kennzahlen stehen unter diesem Vorbehalt.`, ref: '§ 4 Abs. 3 EStG; § 60 Abs. 4 EStDV' });
       }
+      if (has(p, 'e_gewinn_lt') && Math.abs(n(p.e_gewinn_lt) - d.JUE) > 1) {
+        out.push({ level: 'warnung', title: 'Gewinn weicht ab', text: `Berechnet: ${fmt(d.JUE)}, lt. Unterlage (EÜR bzw. BWA): ${fmt(n(p.e_gewinn_lt))}. Vermutlich fehlen Positionen oder Vorzeichen sind vertauscht (Ausgaben positiv eingeben). Hinweis: Hinzurechnungen nicht abziehbarer Betriebsausgaben sind im berechneten Wert nicht enthalten.`, ref: '§ 4 Abs. 3 EStG' });
+      }
+      else if (has(p, 'e_gewinn_lt')) out.push({ level: 'info', title: 'Abstimmung mit der Unterlage', text: `Der berechnete Überschuss (${fmt(d.JUE)}) stimmt mit dem Wert lt. Unterlage überein.`, ref: '§ 4 Abs. 3 EStG' });
     } else {
       // 1 Bilanzidentität
       const diff = d.aktiva - d.passiva;
@@ -453,6 +483,7 @@
     return res;
   }
 
+  function suggestionActions(id) { return (id === 'maq' || id === 'e_wq') ? ['Einkaufspreise und Lieferantenkonditionen verhandeln', 'Preisweitergabe an Kunden prüfen'] : id === 'e_rq' ? ['Flächenbedarf und Mietkonditionen prüfen'] : id === 'e_kq' ? ['Fahrzeugnutzung, Fahrzeugkosten und Finanzierungsform (Kauf/Leasing) vergleichen'] : id === 'e_vq' ? ['Versicherungsverträge und Beitragsverpflichtungen auf Bedarf und Konditionen prüfen'] : id === 'e_werbq' ? ['Werbemaßnahmen und Reisen auf ihren Beitrag zu den Erlösen prüfen', 'Reiserichtlinie und Buchungskonditionen prüfen'] : id === 'e_iq' ? ['Instandhaltungsbedarf und Ersatzinvestitionen planen'] : id === 'e_kostq' ? ['Kostenzeilen mit dem stärksten Anstieg einzeln analysieren (siehe Mehrjahresvergleich)', 'Preise und Kalkulation überprüfen'] : id === 'paq' ? ['Kapazitätsauslastung und Produktivität prüfen', 'Prozesse auf Automatisierungspotenzial prüfen'] : id === 'abq' ? ['Prüfen, ob die Investitionen der Vorjahre zu entsprechenden Mehrerlösen oder Einsparungen führen', 'Investitionsplanung mit Liquiditätsplanung abstimmen'] : id === 'e_sq' ? ['Einzelkonten der verschiedenen Kosten analysieren', 'Verträge (Dienstleister, Abonnements, Beratung) überprüfen'] : ['Einzelpositionen der sonstigen betrieblichen Aufwendungen analysieren', 'Verträge (Versicherungen, Mieten, Dienstleister) überprüfen']; }
   /* ---------- Optimierungsansätze (aus Regelabweichungen/Entwicklungen abgeleitet) ---------- */
   function suggestions(p, d, k, kPrev) {
     const s = [];
@@ -466,11 +497,108 @@
     if (v('dso') !== null && vp('dso') !== null && v('dso') > vp('dso')) s.push({ area: 'Working Capital', kpi: 'Debitorenlaufzeit', finding: `Debitorenlaufzeit gestiegen von ${Math.round(vp('dso'))} auf ${Math.round(v('dso'))} Tage.`, actions: ['Zahlungsziele und Mahnwesen prüfen', 'Rechnungsstellung beschleunigen', 'Skonto- oder Factoring-Angebote wirtschaftlich vergleichen'] });
     if (v('lager') !== null && vp('lager') !== null && v('lager') > vp('lager')) s.push({ area: 'Working Capital', kpi: 'Lagerdauer', finding: `Lagerdauer gestiegen von ${Math.round(vp('lager'))} auf ${Math.round(v('lager'))} Tage.`, actions: ['Ladenhüter und Mindestbestände prüfen (ABC-/XYZ-Analyse)', 'Bestellmengen und Lieferzeiten mit Lieferanten abstimmen'] });
     if (v('jue') !== null && v('jue') < 0) s.push({ area: 'Ergebnis', kpi: 'Jahresergebnis / Gewinn', finding: `${d.mode === 'euer' ? 'Verlust lt. Einnahmenüberschussrechnung' : 'Jahresfehlbetrag'} ${fmtEUR(v('jue'))}.`, actions: ['Deckungsbeitragsrechnung je Produkt/Kunde/Leistung erstellen', 'Preise und Kalkulation überprüfen', 'Kostenstrukturen (Material, Personal, sonstige Aufwendungen) mit Vorjahr vergleichen'] });
-    ['maq', 'paq', 'sbaq', 'e_wq', 'e_rq', 'e_kq', 'e_sq'].forEach(id => {
-      if (v(id) !== null && vp(id) !== null && v(id) - vp(id) > 0.02) s.push({ area: 'Kosten', kpi: KPI[id].name, finding: `${KPI[id].name} gestiegen von ${pct(vp(id))} auf ${pct(v(id))} (+${((v(id) - vp(id)) * 100).toFixed(1).replace('.', ',')} Prozentpunkte).`, actions: (id === 'maq' || id === 'e_wq') ? ['Einkaufspreise und Lieferantenkonditionen verhandeln', 'Preisweitergabe an Kunden prüfen'] : id === 'e_rq' ? ['Flächenbedarf und Mietkonditionen prüfen'] : id === 'e_kq' ? ['Fahrzeugnutzung, Fahrzeugkosten und Finanzierungsform (Kauf/Leasing) vergleichen'] : id === 'paq' ? ['Kapazitätsauslastung und Produktivität prüfen', 'Prozesse auf Automatisierungspotenzial prüfen'] : ['Einzelpositionen der sonstigen betrieblichen Aufwendungen analysieren', 'Verträge (Versicherungen, Mieten, Dienstleister) überprüfen'] });
+    ['maq', 'paq', 'sbaq', 'e_kostq', 'e_wq', 'e_rq', 'e_vq', 'e_kq', 'e_werbq', 'e_iq', 'e_sq'].forEach(id => {
+      if (v(id) !== null && vp(id) !== null && v(id) - vp(id) > 0.02) s.push({ area: 'Kosten', kpi: KPI[id].name, finding: `${KPI[id].name} gestiegen von ${pct(vp(id))} auf ${pct(v(id))} (+${((v(id) - vp(id)) * 100).toFixed(1).replace('.', ',')} Prozentpunkte).`, actions: suggestionActions(id) });
     });
     if (v('zd') !== null && v('zd') < 1) s.push({ area: 'Finanzierung', kpi: 'Zinsdeckungsgrad', finding: `EBIT deckt die Zinsaufwendungen nicht (Zinsdeckungsgrad ${v('zd').toFixed(2).replace('.', ',')}).`, actions: ['Finanzierungskonditionen nachverhandeln bzw. umschulden', 'Ertragskraft stärken (siehe Ergebnis)'] });
     return s;
+  }
+
+
+  /* ---------- Mehrjahresvergleich (Zeitraum-Analyse) ---------- */
+  // Rein rechnerische Gegenüberstellung der erfassten Perioden; Formeln siehe MULTI_METHOD.
+  const MULTI_METHOD = [
+    'Veränderung zum Vorjahr: letzter Wert − vorletzter Wert; in % bezogen auf den Betrag des vorletzten Wertes.',
+    'Veränderung im Zeitraum: letzter Wert − erster Wert; in % bezogen auf den Betrag des ersten Wertes.',
+    'Ø = arithmetisches Mittel der Jahreswerte. Bei Quoten: Veränderung in Prozentpunkten (Pp.).',
+    'Ø jährliche Wachstumsrate (CAGR) = (letzter Wert ÷ erster Wert)^(1 ÷ Anzahl Jahre zwischen erstem und letztem Jahr) − 1; nur bei positiven Werten berechenbar.'
+  ];
+  function multiYear(results) {
+    const N = results.length;
+    if (N < 2) return null;
+    const allE = results.every(r => r.d.mode === 'euer');
+    const years = results.map(r => r.period.label);
+    const y0 = +results[0].period.jahr, y1 = +results[N - 1].period.jahr;
+    const span = y0 && y1 && y1 > y0 ? y1 - y0 : N - 1;
+    const months = results.map(r => n(r.period.monate) || 12);
+    const rows = [];
+    const add = (name, unit, vals, o = {}) => {
+      if (vals.every(v => v === null || v === undefined || (o.skipZero && Math.abs(v) < 0.005))) return;
+      const first = vals[0], last = vals[N - 1], prev = vals[N - 2];
+      const ok = v => v !== null && v !== undefined && isFinite(v);
+      const row = { name, unit, vals, group: o.group || '', strong: !!o.strong, id: o.id || name };
+      row.dPrev = ok(last) && ok(prev) ? last - prev : null;
+      row.dAll = ok(last) && ok(first) ? last - first : null;
+      if (unit === 'eur') {
+        row.dPrevPct = ok(row.dPrev) && prev ? row.dPrev / Math.abs(prev) : null;
+        row.dAllPct = ok(row.dAll) && first ? row.dAll / Math.abs(first) : null;
+        row.cagr = ok(first) && ok(last) && first > 0 && last > 0 ? Math.pow(last / first, 1 / span) - 1 : null;
+      }
+      const vv = vals.filter(ok);
+      row.avg = vv.length === N ? vv.reduce((a, b) => a + b, 0) / N : null;
+      row.sum = unit === 'eur' && o.flow && vv.length === N ? vv.reduce((a, b) => a + b, 0) : null;
+      rows.push(row);
+    };
+    const kv = id => results.map(r => r.k[id] ? r.k[id].value : null);
+    if (allE) {
+      const f = k => results.map(r => n(r.period[k]));
+      add('Summe der Erlöse (ohne USt)', 'eur', results.map(r => r.d.ERL), { group: 'Erlöse und Kosten (ohne Umsatzsteuer)', strong: true, flow: true, id: 'ERL' });
+      ['e_einnahmen', 'e_sonst_erl'].forEach(k => add('davon ' + FIELD[k].short, 'eur', f(k), { group: 'Erlöse und Kosten (ohne Umsatzsteuer)', flow: true, skipZero: true, id: k }));
+      EUER_KOSTEN.forEach(k => add(FIELD[k].short, 'eur', f(k), { group: 'Erlöse und Kosten (ohne Umsatzsteuer)', flow: true, skipZero: true, id: k }));
+      add('Summe der Kosten', 'eur', results.map(r => r.d.KOST), { group: 'Erlöse und Kosten (ohne Umsatzsteuer)', strong: true, flow: true, id: 'KOST' });
+      add('Erlöse abzüglich Kosten', 'eur', results.map(r => r.d.ERGK), { group: 'Erlöse und Kosten (ohne Umsatzsteuer)', strong: true, flow: true, id: 'ERGK' });
+      add('Betriebseinnahmen (inkl. USt, Zu-/Abflusskorrekturen)', 'eur', results.map(r => r.d.EIN), { group: 'Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG)', flow: true, id: 'EIN' });
+      add('Betriebsausgaben (inkl. Vorsteuer/USt-Zahlungen, Korrekturen)', 'eur', results.map(r => r.d.AUS), { group: 'Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG)', flow: true, id: 'AUS' });
+      add('Überschuss / Gewinn (berechnet)', 'eur', results.map(r => r.d.JUE), { group: 'Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG)', strong: true, flow: true, id: 'JUE' });
+      ['ur', 'e_kostq', 'e_wq', 'paq', 'e_rq', 'e_vq', 'e_kq', 'e_werbq', 'e_iq', 'abq', 'e_sq'].forEach(id => add(KPI[id].name, 'pct', kv(id), { group: 'Quoten (Anteil an der Summe der Erlöse)', skipZero: true, id }));
+    } else {
+      kpiList(results).filter(k => k.unit === 'eur' || k.unit === 'pct').forEach(k => add(k.name, k.unit, kv(k.id), { group: k.cat, flow: k.unit === 'eur' && ['Ergebnis', 'Finanzkraft'].includes(k.cat), id: k.id }));
+    }
+    const R = id => rows.find(r => r.id === id);
+    const findings = [], sugg = [];
+    const a = years[0], b = years[N - 1];
+    const pp = v => (v * 100).toFixed(1).replace('.', ',').replace('-', '−') + ' Pp.';
+    const sgn = v => (v > 0 ? '+' : '') ;
+    const erl = R(allE ? 'ERL' : 'gl') || R('ERL');
+    if (erl && erl.dAll !== null) findings.push(`${allE ? 'Summe der Erlöse' : erl.name}: ${fmtEUR(erl.vals[0])} (${a}) → ${fmtEUR(erl.vals[N - 1])} (${b}), ${sgn(erl.dAll)}${fmtEUR(erl.dAll)}${erl.dAllPct !== null ? ` bzw. ${sgn(erl.dAllPct)}${pct(erl.dAllPct)}` : ''}${erl.cagr !== null ? `; Ø jährliche Wachstumsrate ${pct(erl.cagr)}` : ''}.`);
+    const jue = R(allE ? 'JUE' : 'jue');
+    if (jue && jue.dAll !== null) findings.push(`${allE ? 'Überschuss/Gewinn' : jue.name}: ${fmtEUR(jue.vals[0])} (${a}) → ${fmtEUR(jue.vals[N - 1])} (${b}), ${sgn(jue.dAll)}${fmtEUR(jue.dAll)}; Summe im Zeitraum ${fmtEUR(jue.sum)}, Ø je Jahr ${fmtEUR(jue.avg)}.`);
+    const kq = R('e_kostq');
+    if (kq && kq.dAll !== null) findings.push(`Kostenquote: ${pct(kq.vals[0])} (${a}) → ${pct(kq.vals[N - 1])} (${b}), ${sgn(kq.dAll)}${pp(kq.dAll)}`);
+    const ur = R('ur');
+    if (ur && ur.dAll !== null) findings.push(`Umsatzrentabilität: ${pct(ur.vals[0])} (${a}) → ${pct(ur.vals[N - 1])} (${b}), ${sgn(ur.dAll)}${pp(ur.dAll)}`);
+    if (allE) {
+      const lines = rows.filter(r => EUER_KOSTEN.includes(r.id) && r.dAll !== null).sort((x, y) => y.dAll - x.dAll);
+      if (lines.length && lines[0].dAll > 0) findings.push(`Stärkster Kostenanstieg im Zeitraum: ${lines[0].name} ${sgn(lines[0].dAll)}${fmtEUR(lines[0].dAll)}${lines[0].dAllPct !== null ? ` (${sgn(lines[0].dAllPct)}${pct(lines[0].dAllPct)})` : ''}.`);
+      const dn = lines.filter(r => r.dAll < 0);
+      if (dn.length) { const m = dn[dn.length - 1]; findings.push(`Stärkster Kostenrückgang im Zeitraum: ${m.name} ${fmtEUR(m.dAll)}.`); }
+    }
+    const neg = results.filter(r => r.d.JUE < 0).map(r => r.period.label);
+    if (neg.length) findings.push(`Verlust in: ${neg.join(', ')}.`);
+    if (months.some(m => m !== months[0])) findings.push('Achtung: Die Perioden haben unterschiedliche Längen – die Werte sind nur eingeschränkt vergleichbar.');
+    // Prüfansätze aus der Entwicklung über den gesamten Zeitraum
+    rows.filter(r => r.unit === 'pct' && r.dAll !== null && r.dAll > 0.02 && !['ur'].includes(r.id) && KPI[r.id]).forEach(r => sugg.push({ area: 'Kosten (Zeitraum)', kpi: r.name, finding: `${r.name} im Zeitraum ${a} bis ${b} gestiegen von ${pct(r.vals[0])} auf ${pct(r.vals[N - 1])} (+${pp(r.dAll)})`, actions: suggestionActions(r.id) }));
+    if (erl && erl.dPrev !== null && erl.dPrev < 0) sugg.push({ area: 'Erlöse', kpi: erl.name, finding: `Erlöse im letzten Jahr gesunken: ${fmtEUR(erl.vals[N - 2])} → ${fmtEUR(erl.vals[N - 1])}.`, actions: ['Erlöse nach Kunden und Leistungen aufschlüsseln und Ursachen analysieren', 'Angebots- und Auftragsentwicklung prüfen'] });
+    if (ur && ur.dAll !== null && ur.dAll < -0.02) sugg.push({ area: 'Ergebnis (Zeitraum)', kpi: 'Umsatzrentabilität', finding: `Umsatzrentabilität im Zeitraum gesunken von ${pct(ur.vals[0])} auf ${pct(ur.vals[N - 1])} (${pp(ur.dAll)})`, actions: ['Preise und Kalkulation überprüfen', 'Kostenzeilen mit dem stärksten Anstieg analysieren'] });
+    return { years, span, rows, findings, suggestions: sugg, method: MULTI_METHOD, allE, from: a, to: b };
+  }
+
+  /* ---------- Monatswerte (aus BWA-Jahresübersicht) ---------- */
+  function monthly(p) {
+    const mw = p && p.monatswerte;
+    if (!mw || !mw.labels || !mw.labels.length) return null;
+    const rows = mw.labels.map((l, i) => {
+      const q = { methode: 'euer' };
+      Object.keys(mw.data).forEach(k => { q[k] = mw.data[k][i]; });
+      const d = derive(q);
+      return { label: l, ERL: d.ERL, KOST: d.KOST, ERGK: d.ERGK, JUE: d.JUE };
+    });
+    let cum = 0; rows.forEach(r => { cum += r.JUE; r.CUM = cum; });
+    const tot = k => rows.reduce((a, r) => a + r[k], 0);
+    const total = { ERL: tot('ERL'), KOST: tot('KOST'), ERGK: tot('ERGK'), JUE: tot('JUE') };
+    const d = derive(p);
+    const diff = Math.abs(total.JUE - d.JUE) > 1 || Math.abs(total.ERL - d.ERL) > 1;
+    return { rows, total, diff };
   }
 
   /* ---------- Kurzübersicht je Periode (Kacheln, Berichte) ---------- */
@@ -481,10 +609,10 @@
     const gst = gewstStatus(company);
     const gs = ['Gewerbesteuer', !gst ? 'nicht angegeben' : gst === 'pflichtig' ? 'pflichtig' : gst === 'befreit' ? 'befreit (§ 3 GewStG)' : 'keine (kein Gewerbebetrieb)', gst ? GEWST[gst].ref : 'bitte angeben'];
     if (cur.d.mode === 'euer') return [
-      ['Betriebseinnahmen ohne USt', fmtEUR(cur.d.UMS), '§ 4 Abs. 3 EStG'],
-      ['Gewinn lt. EÜR (berechnet)', fmtKPI(KPI.jue, cur.k.jue.value), 'Einnahmen − Ausgaben'],
-      ['Umsatzrentabilität', fmtKPI(KPI.ur, cur.k.ur.value), KPI.ur.formula],
-      ['Personalaufwandsquote', fmtKPI(KPI.paq, cur.k.paq.value), 'Personal ÷ Betriebseinnahmen'],
+      ['Summe der Erlöse (ohne USt)', fmtEUR(cur.d.UMS), '§ 4 Abs. 3 EStG'],
+      ['Gewinn lt. EÜR (berechnet)', fmtKPI(KPI.jue, cur.k.jue.value), 'Betriebseinnahmen − Betriebsausgaben'],
+      ['Umsatzrentabilität', fmtKPI(KPI.ur, cur.k.ur.value), 'Gewinn ÷ Summe der Erlöse'],
+      ['Kostenquote', fmtKPI(KPI.e_kostq, cur.k.e_kostq.value), 'Summe der Kosten ÷ Summe der Erlöse'],
       gs, pr];
     const rules = KPIS.filter(k => k.rule && cur.k[k.id].value !== null);
     const ok = rules.filter(k => cur.k[k.id].ruleOk).length;
@@ -567,7 +695,7 @@
     return best;
   }
 
-  const api = { RECHTSSTAND, FIELDS, FIELD, GROUPS, RECHTSFORMEN, RF, RF_ALIAS, GEWST, gewstOptions, gewstStatus, defaultMethode, modeOf, kpiList, summary, KPIS, KPI, RULE_SOURCE, GK, GK_LABEL, derive, analyze, checks, taxEstimate, sizeOnDate, kstSatz, fmtEUR, pct, fmtKPI, parseNumber, matchField };
+  const api = { EUER_KOSTEN, multiYear, monthly, MULTI_METHOD, RECHTSSTAND, FIELDS, FIELD, GROUPS, RECHTSFORMEN, RF, RF_ALIAS, GEWST, gewstOptions, gewstStatus, defaultMethode, modeOf, kpiList, summary, KPIS, KPI, RULE_SOURCE, GK, GK_LABEL, derive, analyze, checks, taxEstimate, sizeOnDate, kstSatz, fmtEUR, pct, fmtKPI, parseNumber, matchField };
   root.Engine = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

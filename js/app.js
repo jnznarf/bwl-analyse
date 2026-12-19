@@ -111,14 +111,16 @@
   const company = () => state.companies.find(c => c.id === state.active) || null;
   function results() { const c = company(); return c && c.periods.length ? E.analyze(c, c.periods) : []; }
   function selIndex(res) { const i = res.findIndex(r => r.period.id === state.activePeriod); return i >= 0 ? i : res.length - 1; }
+  const RANGE = '__all';
+  const isRange = () => state.activePeriod === RANGE && results().length > 1;
 
   function fillSelectors() {
     const cs = $('#companySel'), ps = $('#periodSel');
     if (!state.active && state.companies.length) state.active = state.companies[0].id;
     cs.innerHTML = state.companies.length ? state.companies.map(c => `<option value="${c.id}" ${c.id === state.active ? 'selected' : ''}>${esc(c.name)}</option>`).join('') : '<option>– noch kein Unternehmen –</option>';
     const res = results();
-    if (res.length && !res.some(r => r.period.id === state.activePeriod)) state.activePeriod = res[res.length - 1].period.id;
-    ps.innerHTML = res.length ? res.map(r => `<option value="${r.period.id}" ${r.period.id === state.activePeriod ? 'selected' : ''}>${esc(r.period.label)}</option>`).join('') : '<option>– keine Periode –</option>';
+    if (res.length && !res.some(r => r.period.id === state.activePeriod) && !(state.activePeriod === RANGE && res.length > 1)) state.activePeriod = res[res.length - 1].period.id;
+    ps.innerHTML = res.length ? res.map(r => `<option value="${r.period.id}" ${r.period.id === state.activePeriod ? 'selected' : ''}>${esc(r.period.label)}</option>`).join('') + (res.length > 1 ? `<option value="${RANGE}" ${state.activePeriod === RANGE ? 'selected' : ''}>Zeitraum ${esc(res[0].period.label)} – ${esc(res[res.length - 1].period.label)} (${res.length} Jahre)</option>` : '') : '<option>– keine Periode –</option>';
   }
   $('#companySel').addEventListener('change', e => { state.active = e.target.value; state.activePeriod = null; save(); fillSelectors(); render(); });
   $('#periodSel').addEventListener('change', e => { state.activePeriod = e.target.value; save(); render(); });
@@ -152,20 +154,43 @@
   }
   function chartBlock(spec) {
     const ds = spec.config.data.datasets, labels = spec.config.data.labels;
-    const fmt = v => v === null || v === undefined ? '–' : (spec.id === 'umsatz' || spec.id === 'ergebnis' ? E.fmtEUR(v) : v.toFixed(1).replace('.', ',') + ' %');
+    const fmt = v => v === null || v === undefined ? '–' : ((spec.unit || (spec.id === 'umsatz' || spec.id === 'ergebnis' ? 'eur' : 'pct')) === 'eur' ? E.fmtEUR(v) : v.toFixed(1).replace('.', ',') + ' %');
     const tbl = `<table><thead><tr><th></th>${labels.map(l => `<th class="num">${esc(l)}</th>`).join('')}</tr></thead><tbody>${ds.map(d => `<tr><td>${esc(d.label)}</td>${d.data.map(v => `<td class="num">${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    return `<div class="card"><h3>${esc(spec.title)}</h3><div class="chartbox"><canvas data-chart="${spec.id}" role="img" aria-label="${esc(spec.title)}"></canvas></div><details class="small"><summary>Datentabelle</summary><div class="table-wrap">${tbl}</div></details></div>`;
+    return `<div class="card"><h3>${esc(spec.title)}</h3><div class="chartbox"${spec.tall ? ' style="height:' + spec.tall + 'px"' : ''}><canvas data-chart="${spec.id}" role="img" aria-label="${esc(spec.title)}"></canvas></div><details class="small"><summary>Datentabelle</summary><div class="table-wrap">${tbl}</div></details></div>`;
   }
   function mountCharts(specs) {
     specs.forEach(s => { const cv = document.querySelector(`canvas[data-chart="${s.id}"]`); if (cv) charts.push(X.renderChart(cv, s, false)); });
   }
+  const scopeHint = () => `<p class="small">${isRange() ? 'Ansicht: <b>Zeitraum</b> (alle Jahre). Für ein einzelnes Jahr oben in der Periodenauswahl das Jahr wählen.' : 'Ansicht: <b>einzelnes Jahr</b>' + (results().length > 1 ? ' – für die Analyse über alle Jahre oben „Zeitraum …“ wählen.' : '.')}</p>`;
+  function multiHtml(my) {
+    const t = X.buildModel(state, company(), results(), results().length - 1, 'bericht', 'zeitraum').multi;
+    return `<div class="card"><h2>Mehrjahresvergleich ${esc(my.from)} bis ${esc(my.to)}</h2><div class="table-wrap compact"><table><thead><tr>${t.head.map((h, i) => `<th${i ? ' class="num"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => r.group ? `<tr><td colspan="${t.head.length}"><b>${esc(r.group)}</b></td></tr>` : `<tr>${r.cells.map((c, i) => `<td${i ? ' class="num"' : ''}>${r.strong ? '<b>' + esc(c) + '</b>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><ul class="small">${my.method.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  }
+  function vRange(el) {
+    const res = results(), c = company();
+    const m = X.buildModel(state, c, res, res.length - 1, 'bericht', 'zeitraum');
+    const specs = X.chartSpecs(c, res, res.length - 1, 'zeitraum');
+    el.innerHTML = `<h1>${esc(c.name)} – Zeitraum ${esc(m.periodLabel)}</h1>${scopeHint()}
+      <div class="grid">${m.summary.map(x => `<div class="tile"><div class="k">${esc(x[0])}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>
+      <div class="card"><h2>Wesentliche Entwicklungen</h2><ul>${m.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+      ${multiHtml(m.my)}
+      <div class="grid2">${specs.filter(x => !x.tall).map(chartBlock).join('')}</div>${specs.filter(x => x.tall).map(chartBlock).join('')}`;
+    mountCharts(specs);
+  }
+  function monthlyHtml(p) {
+    const mo = E.monthly(p); if (!mo) return '';
+    return `<div class="card"><h2>Monatswerte ${esc(p.label)}</h2><div class="table-wrap"><table><thead><tr><th>Monat</th><th class="num">Summe der Erlöse</th><th class="num">Summe der Kosten</th><th class="num">Erlöse abzgl. Kosten</th><th class="num">Überschuss</th><th class="num">Überschuss kumuliert</th></tr></thead><tbody>${mo.rows.map(r => `<tr><td>${esc(r.label)}</td>${['ERL', 'KOST', 'ERGK', 'JUE', 'CUM'].map(k => `<td class="num">${E.fmtEUR(r[k])}</td>`).join('')}</tr>`).join('')}<tr><td><b>Summe</b></td>${['ERL', 'KOST', 'ERGK', 'JUE'].map(k => `<td class="num"><b>${E.fmtEUR(mo.total[k])}</b></td>`).join('')}<td></td></tr></tbody></table></div><p class="small">Überschuss = Betriebseinnahmen − Betriebsausgaben des Monats (inkl. Umsatzsteuer-Zahlungen und Zu-/Abflusskorrekturen wie in der BWA).${mo.diff ? ' <b>Achtung: Summe der Monate weicht vom Jahreswert ab.</b>' : ''}</p></div>`;
+  }
   function vDashboard(el) {
+    if (isRange()) return vRange(el);
     const res = results(), i = selIndex(res), cur = res[i], c = company();
     const specs = X.chartSpecs(c, res, i);
     const gk = cur.checks.find(x => x.title === 'Größenklasse');
-    el.innerHTML = `<h1>${esc(c.name)} – ${esc(cur.period.label)}</h1>${tiles(cur)}
+    const m = X.buildModel(state, c, res, i, 'bericht', 'jahr');
+    el.innerHTML = `<h1>${esc(c.name)} – ${esc(cur.period.label)}</h1>${scopeHint()}${tiles(cur)}
+      ${m.findings.length ? `<div class="card"><h2>Veränderung zum Vorjahr</h2><ul>${m.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
       ${gk ? `<div class="card lv lv-${gk.level}"><span class="lvtag">${LV[gk.level]}</span><h3>${esc(gk.title)}</h3><p>${esc(gk.text)}</p><div class="ref">${esc(gk.ref)}</div></div>` : ''}
-      <div class="grid2">${specs.map(chartBlock).join('')}</div>`;
+      <div class="grid2">${specs.map(chartBlock).join('')}</div>${monthlyHtml(cur.period)}`;
     mountCharts(specs);
   }
 
@@ -254,32 +279,58 @@
     const yearRow = r.rows.find(x => x.key === 'jahr');
     const methRow = r.rows.find(x => x.key === 'methode');
     const rows = r.rows.filter(x => x.key !== 'jahr' && x.key !== 'methode');
+    const meta = i => (r.periods && r.periods[i]) || {};
+    const defLabel = x => meta(x.i).label || (yearRow && yearRow.vals[x.i] ? 'GJ ' + yearRow.vals[x.i] : x.l);
+    const defJahr = x => meta(x.i).jahr || (yearRow && yearRow.vals[x.i]) || E.parseNumber((String(defLabel(x)).match(/(19|20)\d\d/) || [''])[0]) || '';
+    const defTarget = x => { const j = defJahr(x); const ex = j ? c.periods.find(p => +p.jahr === +j && (+p.monate || 12) === (+meta(x.i).monate || 12)) : null; return ex ? ex.id : 'new'; };
+    const CMAP = { '#ERL': 'ERL', '#KOST': 'KOST', '#EIN': 'EIN', '#AUS': 'AUS', 'e_gewinn_lt': 'JUE' };
     modal(`<h2>Import prüfen (${esc(r.kind)})</h2>
       ${r.note ? `<p class="disclaimer">${esc(r.note)}</p>` : ''}
-      <p class="small">Jede Zeile kann abgewählt oder korrigiert werden. Bei mehrfach erkannten Positionen gilt die letzte ausgewählte Zeile.</p>
-      <div class="row">${cols.map(x => `<label>Spalte „${esc(x.l)}“ übernehmen als<select data-col="${x.i}"><option value="">– nicht übernehmen –</option><option value="new" selected>neue Periode</option>${c.periods.map(p => `<option value="${p.id}">vorhandene: ${esc(p.label)}</option>`).join('')}</select><input data-collabel="${x.i}" value="${esc(yearRow && yearRow.vals[x.i] ? 'GJ ' + yearRow.vals[x.i] : x.l)}" placeholder="Bezeichnung"></label>`).join('')}</div>
+      <p class="small">Jede Zeile kann abgewählt oder einem anderen Feld zugeordnet werden. ${r.sum ? 'Mehrere Zeilen mit demselben Feld werden addiert (z. B. Vorsteuer + Umsatzsteuer-Zahlung).' : 'Bei mehrfach erkannten Positionen gilt die letzte ausgewählte Zeile.'}</p>
+      <div class="row">${cols.map(x => { const t = defTarget(x); return `<label>Spalte „${esc(x.l)}“ übernehmen als<select data-col="${x.i}"><option value="">– nicht übernehmen –</option><option value="new" ${t === 'new' ? 'selected' : ''}>neue Periode</option>${c.periods.map(p => `<option value="${p.id}" ${t === p.id ? 'selected' : ''}>vorhandene: ${esc(p.label)}</option>`).join('')}</select><input data-collabel="${x.i}" value="${esc(defLabel(x))}" placeholder="Bezeichnung"></label>`; }).join('')}</div>
       <div class="table-wrap"><table><thead><tr><th></th><th>Erkannte Zeile</th><th>Zuordnung</th>${cols.map(x => `<th class="num">${esc(x.l)}</th>`).join('')}</tr></thead><tbody>
-      ${rows.map((row, ri) => `<tr><td><input type="checkbox" data-use="${ri}" checked style="width:22px;min-height:22px"></td><td class="small">${esc(row.source)}</td><td><select data-key="${ri}">${E.FIELDS.map(f => `<option value="${f.key}" ${f.key === row.key ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select></td>${cols.map(x => `<td><input data-val="${ri}-${x.i}" value="${row.vals[x.i] === null || row.vals[x.i] === undefined ? '' : esc(fmtIn('', row.vals[x.i]))}" inputmode="decimal" style="min-width:120px;text-align:right"></td>`).join('')}</tr>`).join('')}
+      ${rows.map((row, ri) => `<tr><td><input type="checkbox" data-use="${ri}" ${row.key ? 'checked' : ''} style="width:22px;min-height:22px"></td><td class="small">${esc(row.source)}</td><td><select data-key="${ri}" style="min-width:260px"><option value="" ${row.key ? '' : 'selected'}>– nicht zugeordnet –</option>${E.FIELDS.map(f => `<option value="${f.key}" ${f.key === row.key ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select></td>${cols.map(x => `<td><input data-val="${ri}-${x.i}" value="${row.vals[x.i] === null || row.vals[x.i] === undefined ? '' : esc(fmtIn('', row.vals[x.i]))}" inputmode="decimal" style="min-width:120px;text-align:right"></td>`).join('')}</tr>`).join('')}
       </tbody></table></div>
+      ${r.controls && r.controls.length ? '<h3>Abstimmung mit den Summenzeilen der Unterlage</h3><div class="table-wrap" id="impCtrl"></div>' : ''}
       <p><button class="btn primary" id="impOk">Übernehmen</button> <button class="btn" id="impCancel">Abbrechen</button></p>`);
+    const sel = ri => ({ use: document.querySelector(`[data-use="${ri}"]`).checked, key: document.querySelector(`[data-key="${ri}"]`).value });
+    const valOf = (ri, ci) => E.parseNumber(document.querySelector(`[data-val="${ri}-${ci}"]`).value);
+    const collect = ci => { // Feldwerte einer Spalte aus den ausgewählten Zeilen
+      const v = {};
+      rows.forEach((row, ri) => { const s = sel(ri); if (!s.use || !s.key) return; const x = valOf(ri, ci); if (x === null) return; v[s.key] = r.sum ? (v[s.key] || 0) + x : x; });
+      return v;
+    };
+    const calc = () => {
+      const el = $('#impCtrl'); if (!el) return;
+      const ds = cols.map(x => E.derive(Object.assign({ methode: 'euer' }, collect(x.i))));
+      el.innerHTML = `<table><thead><tr><th>Summenzeile</th>${cols.map(x => `<th class="num">${esc(x.l)}</th>`).join('')}</tr></thead><tbody>${r.controls.map(ct => `<tr><td>${esc(ct.name)}</td>${cols.map((x, j) => { const soll = ct.vals[x.i], ist = ds[j][CMAP[ct.key]]; if (soll === null || soll === undefined) return '<td class="num">–</td>'; const ok = Math.abs(soll - ist) < 0.01; return `<td class="num">${ok ? '<span class="badge st-ok">stimmt</span>' : `<span class="badge st-no">Abweichung ${esc(fmtIn('', Math.round((ist - soll) * 100) / 100))} €</span>`}<div class="small">${esc(fmtIn('', soll))} €</div></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+    };
+    $('#modalCard').addEventListener('change', calc); calc();
     $('#impCancel').onclick = closeModal;
     $('#impOk').onclick = () => {
       let last = null, n = 0;
       cols.forEach(x => {
         const target = document.querySelector(`[data-col="${x.i}"]`).value; if (!target) return;
         let p;
-        if (target === 'new') { const label = document.querySelector(`[data-collabel="${x.i}"]`).value || x.l; p = { id: uid(), label, jahr: yearRow && yearRow.vals[x.i] ? yearRow.vals[x.i] : (E.parseNumber((label.match(/(19|20)\d\d/) || [''])[0]) || ''), monate: 12 }; c.periods.push(p); }
+        if (target === 'new') {
+          const label = document.querySelector(`[data-collabel="${x.i}"]`).value || x.l;
+          p = { id: uid(), label, jahr: defJahr(x), monate: +meta(x.i).monate || 12 };
+          c.periods.push(p);
+        } else p = c.periods.find(q => q.id === target);
+        if (!p) return;
+        const v = collect(x.i);
         const mv = methRow && methRow.raw ? String(methRow.raw[x.i] || '').toLowerCase() : '';
-        const keys = rows.filter((row, ri) => document.querySelector(`[data-use="${ri}"]`).checked && row.vals[x.i] !== null && row.vals[x.i] !== undefined).map(row => document.querySelector(`[data-key="${rows.indexOf(row)}"]`).value);
-        if (/e[uü]r|einnahmen/.test(mv)) p.methode = 'euer'; else if (/bilanz|hgb/.test(mv)) p.methode = 'bilanz';
-        else if (!p.methode) p.methode = keys.some(k => k.startsWith('e_')) && !keys.some(k => /^(a|p|g)_/.test(k)) ? 'euer' : 'bilanz';
-        else p = c.periods.find(q => q.id === target);
-        rows.forEach((row, ri) => {
-          if (!document.querySelector(`[data-use="${ri}"]`).checked) return;
-          const key = document.querySelector(`[data-key="${ri}"]`).value;
-          const v = E.parseNumber(document.querySelector(`[data-val="${ri}-${x.i}"]`).value);
-          if (v !== null) { p[key] = v; n++; }
-        });
+        if (r.methode) p.methode = r.methode;
+        else if (/e[uü]r|einnahmen/.test(mv)) p.methode = 'euer'; else if (/bilanz|hgb/.test(mv)) p.methode = 'bilanz';
+        else if (!p.methode) { const keys = Object.keys(v); p.methode = keys.some(k => k.startsWith('e_')) && !keys.some(k => /^(a|p|g)_/.test(k)) ? 'euer' : 'bilanz'; }
+        if (r.quelle) p.quelle = r.quelle;
+        if (meta(x.i).monate) p.monate = +meta(x.i).monate;
+        Object.keys(v).forEach(k => { p[k] = Math.round(v[k] * 100) / 100; n++; });
+        if (r.monthly) {
+          const data = {};
+          rows.forEach((row, ri) => { const s = sel(ri); if (!s.use || !s.key) return; const mv2 = r.monthly.rows[r.rows.indexOf(row)]; if (!mv2) return; data[s.key] = (data[s.key] || mv2.map(() => 0)).map((a, mi) => Math.round((a + (mv2[mi] || 0)) * 100) / 100); });
+          p.monatswerte = { labels: r.monthly.labels, data };
+        }
         last = p;
       });
       if (last) state.activePeriod = last.id;
@@ -300,9 +351,19 @@
 
   /* ================= Prüfung ================= */
   function vChecks(el) {
-    const res = results(), cur = res[selIndex(res)], t = cur.tax;
+    if (isRange()) {
+      const res = results(), parts = [];
+      el.innerHTML = `<h1>Prüfung und Bewertung – alle Jahre</h1>${scopeHint()}<div id="chkAll"></div>`;
+      res.slice().reverse().forEach(r => { const d = document.createElement('div'); checksHtml(d, r, true); parts.push(d.innerHTML); });
+      $('#chkAll').innerHTML = parts.join('<hr>');
+      return;
+    }
+    const res = results(); checksHtml(el, res[selIndex(res)], false);
+  }
+  function checksHtml(el, cur, sub) {
+    const t = cur.tax;
     const rules = E.KPIS.filter(k => k.rule);
-    el.innerHTML = `<h1>Prüfung und Bewertung – ${esc(cur.period.label)}</h1>
+    el.innerHTML = `<${sub ? 'h1' : 'h1'}>Prüfung und Bewertung – ${esc(cur.period.label)}</${sub ? 'h1' : 'h1'}>
       <h2>Rechtliche Prüfpunkte</h2>
       ${cur.checks.map(c => `<div class="card lv lv-${c.level}${c.unverified ? ' unverified' : ''}"><span class="lvtag">${LV[c.level]}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.ref ? `<div class="ref">Fundstelle: ${esc(c.ref)}</div>` : ''}</div>`).join('')}
       <h2>Finanzierungs- und Liquiditätsregeln</h2>
@@ -318,21 +379,24 @@
   /* ================= Optimierung ================= */
   function vOpt(el) {
     const res = results(), cur = res[selIndex(res)];
-    el.innerHTML = `<h1>Optimierungsansätze – ${esc(cur.period.label)}</h1>
+    const sug = isRange() ? X.buildModel(state, company(), res, res.length - 1, 'bericht', 'zeitraum').suggestions : cur.suggestions;
+    cur.suggestions = sug;
+    el.innerHTML = `<h1>Optimierungsansätze – ${esc(isRange() ? 'Zeitraum ' + res[0].period.label + ' bis ' + cur.period.label : cur.period.label)}</h1>${scopeHint()}
       <p class="small">Abgeleitet ausschließlich aus Regelabweichungen und Veränderungen gegenüber der Vorperiode. Die Prüfansätze sind betriebswirtschaftliche Handlungsoptionen; ihre Eignung hängt vom Einzelfall ab. Für Vergleiche bitte mindestens zwei Perioden erfassen.</p>
       ${cur.suggestions.length ? cur.suggestions.map(s => `<div class="card lv lv-hinweis"><span class="lvtag">${esc(s.area)}</span><h3>${esc(s.kpi)}</h3><p>${esc(s.finding)}</p><ul>${s.actions.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`).join('') : '<div class="card"><p>Aus den erfassten Daten ergeben sich keine Regelabweichungen oder negativen Entwicklungen, aus denen Prüfansätze abgeleitet werden.</p></div>'}`;
   }
 
   /* ================= Präsentation ================= */
   function slides(res, i) {
-    const c = company(), cur = res[i], L = state.settings.layout;
-    const m = X.buildModel(state, c, res, i, 'praesentation');
+    const c = company(), L = state.settings.layout;
+    const m = X.buildModel(state, c, res, i, 'praesentation', isRange() ? 'zeitraum' : 'jahr');
     const S = [];
     S.push({ cls: 'title', head: m.title, body: `<div>${esc(m.subtitle)}</div><div style="margin-top:1em;font-size:.8em">${esc(m.date)}${L.author ? ' · ' + esc(L.author) : ''}</div>` });
-    S.push({ head: 'Auf einen Blick – ' + cur.period.label, body: `<div class="kpis">${m.summary.map(s => `<div>${esc(s[0])}<b>${esc(s[1])}</b></div>`).join('')}</div>` });
-    X.chartSpecs(c, res, i).forEach(sp => S.push({ head: sp.title, chart: sp }));
+    S.push({ head: 'Auf einen Blick – ' + m.periodLabel, body: `<div class="kpis">${m.summary.map(s => `<div>${esc(s[0])}<b>${esc(s[1])}</b></div>`).join('')}</div>` });
+    if (m.findings.length) S.push({ head: 'Wesentliche Entwicklungen', body: `<ul>${m.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` });
+    X.chartSpecs(c, m.results, m.results.indexOf(m.cur), m.scope).forEach(sp => S.push({ head: sp.title, chart: sp }));
     if (m.rules.length) S.push({ head: 'Finanzierungs- und Liquiditätsregeln', body: `<table>${m.rules.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.value)}</td><td>${r.ok === null ? 'n. e.' : r.ok ? '<span class="badge st-ok">eingehalten</span>' : '<span class="badge st-no">nicht eingehalten</span>'}</td></tr>`).join('')}</table><p style="color:#646D69;font-size:.8em">Faustregeln der BWL-Lehre – keine Rechtsnormen.</p>` });
-    const imp = m.checks.filter(x => x.level !== 'info');
+    const imp = m.checkGroups.flatMap(g => g.checks.filter(x => x.level !== 'info').map(x => ({ ...x, title: (m.checkGroups.length > 1 ? g.label + ': ' : '') + x.title })));
     S.push({ head: 'Rechtliche Prüfpunkte', body: imp.length ? `<ul>${imp.map(x => `<li><b>${esc(x.title)}</b> (${esc(x.ref)})</li>`).join('')}</ul>` : '<p>Keine Hinweise, Warnungen oder kritischen Punkte aus den erfassten Daten.</p>' });
     S.push({ head: 'Optimierungsansätze', body: m.suggestions.length ? `<ul>${m.suggestions.slice(0, 6).map(s => `<li><b>${esc(s.kpi)}:</b> ${esc(s.actions[0])}</li>`).join('')}</ul>` : '<p>Keine Prüfansätze aus den erfassten Daten.</p>' });
     return S;
@@ -365,17 +429,21 @@
   /* ================= Berichte ================= */
   function vReports(el) {
     const res = results(), i = selIndex(res);
+    let scope = isRange() ? 'zeitraum' : 'jahr';
     const F = [
       ['pdf', 'PDF', 'Bericht A4'], ['docx', 'Word', 'Bericht .docx'], ['pages', 'Pages', '.docx – öffnet in Pages'],
       ['pptx', 'PowerPoint', 'Präsentation 16:9'], ['xlsx', 'Excel', 'Kennzahlen & Daten'], ['numbers', 'Numbers', '.xlsx – öffnet in Numbers']
     ];
     el.innerHTML = `<h1>Berichte und Präsentationen</h1>
-      <div class="card"><p>Inhalt: Zusammenfassung, alle Kennzahlen aller Perioden mit Formeln, Grafiken, Regelbewertung, rechtliche Prüfpunkte mit Fundstellen, Steuer-Überschlag, Optimierungsansätze, Eingabedaten, Methodik. Berichtsperiode: <b>${esc(res[i].period.label)}</b>. Layout aus „Einstellungen“.</p>
+      <div class="card"><h2>Berichtsumfang</h2>
+        <div class="row"><label><select id="rScope"><option value="jahr" ${scope === 'jahr' ? 'selected' : ''}>Einzelnes Jahr: ${esc(res[i].period.label)}${i > 0 ? ' (mit Vorjahresvergleich ' + esc(res[i - 1].period.label) + ')' : ''}</option>${res.length > 1 ? `<option value="zeitraum" ${scope === 'zeitraum' ? 'selected' : ''}>Zeitraum: ${esc(res[0].period.label)} bis ${esc(res[res.length - 1].period.label)} (Mehrjahresanalyse)</option>` : ''}</select></label></div>
+        <p class="small">Einzelnes Jahr: Kennzahlen, Prüfpunkte, Steuer-Überschlag und – falls vorhanden – Monatsverlauf des gewählten Jahres. Zeitraum: zusätzlich Mehrjahresvergleich mit Veränderungen, Durchschnitten und Wachstumsraten; Prüfpunkte und Steuer-Überschlag für jedes Jahr. Ein anderes Jahr oben in der Periodenauswahl wählen.</p></div>
+      <div class="card"><p>Inhalt: Zusammenfassung, Kennzahlen mit Formeln, Grafiken, Regelbewertung, rechtliche Prüfpunkte mit Fundstellen, Steuer-Überschlag, Optimierungsansätze, Eingabedaten, Methodik. Layout aus „Einstellungen“.</p>
       <div class="export-grid">${F.map(f => `<button class="btn" data-fmt="${f[0]}"><span>${f[1]}</span><small>${f[2]}</small></button>`).join('')}</div>
       <p class="small">Pages und Numbers: Apple stellt für die eigenen Dateiformate keine offene Spezifikation bereit. Die App erzeugt daher .docx bzw. .xlsx – beide öffnen Pages und Numbers direkt mit Layout. Auf iPhone/iPad erscheint das Teilen-Menü: dort „Pages“ bzw. „Numbers“ wählen; in der App anschließend über „Exportieren“ im Apple-Format speichern.</p></div>`;
     el.querySelectorAll('[data-fmt]').forEach(b => b.onclick = async () => {
       b.disabled = true; toast('Datei wird erstellt …');
-      try { const r = await X.generate(b.dataset.fmt, state, company(), results(), selIndex(results())); if (r !== 'aborted') toast('Fertig.'); }
+      try { const r = await X.generate(b.dataset.fmt, state, company(), results(), selIndex(results()), $('#rScope').value); if (r !== 'aborted') toast('Fertig.'); }
       catch (err) { console.error(err); toast('Fehler: ' + err.message); }
       finally { b.disabled = false; }
     });

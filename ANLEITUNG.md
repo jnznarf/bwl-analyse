@@ -46,9 +46,25 @@ Jedes Gerät hat seinen eigenen verschlüsselten Speicher. Übertragung: „Eins
 ### Gewinnermittlung: Bilanz oder Einnahmenüberschussrechnung (EÜR)
 Je Periode wählbar („Gewinnermittlung“). Beim Wechsel bleiben bereits erfasste Werte gespeichert.
 - **Jahresabschluss nach HGB:** Eingabe nach § 266 HGB (Bilanz) und § 275 Abs. 2 HGB (GuV).
-- **Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG):** Betriebseinnahmen (ohne USt, vereinnahmte USt, unentgeltliche Wertabgaben) und Betriebsausgaben (Waren/Fremdleistungen, Personal, AfA, Raum, Kfz, Schuldzinsen, übrige, gezahlte Vorsteuer/USt) nach Zu-/Abfluss (§ 11 EStG); nicht abziehbare Betriebsausgaben (§ 4 Abs. 5 EStG) gesondert. Die Gewerbesteuer nicht als Betriebsausgabe erfassen (§ 4 Abs. 5b EStG).
+- **Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG):** Gliederung wie die DATEV-Einnahmen-Ausgaben-BWA: Erlöse (aus betrieblicher Tätigkeit, sonstige), Umsatzsteuer, Wertabgaben, Anzahlungen, Korrektur „Zugang Forderungen“; Kosten (Material/Waren, Fremdleistungen, Personal, Raum, Steuern/Versicherungen/Beiträge, Fahrzeug, Werbe-/Reisekosten, Kosten Warenabgabe, Instandhaltung/Werkzeuge, Abschreibungen, Schuldzinsen, verschiedene Kosten) sowie geleistete Anzahlungen, Buchwert Anlagenabgänge, sonstige Aufwendungen, Vorsteuer/USt-Zahlungen und die Korrekturen „kalkulatorische Kosten“ und „Zugang Verbindlichkeiten“ – jeweils nach Zu-/Abfluss (§ 11 EStG). Korrekturzeilen mit dem Vorzeichen wie in der BWA eingeben. Nicht abziehbare Betriebsausgaben (§ 4 Abs. 5 EStG) gesondert. Die Gewerbesteuer nicht als Betriebsausgabe erfassen (§ 4 Abs. 5b EStG).
+- Quoten beziehen sich auf die **Summe der Erlöse ohne Umsatzsteuer** – das entspricht der Spalte „% Ges.-Erlöse“ der DATEV-BWA.
 - Bei EÜR sind Bilanzkennzahlen, Finanzierungsregeln und Größenklasse nicht ermittelbar und werden ausgeblendet. Die App warnt, wenn eine EÜR bei einer buchführungspflichtigen Rechtsform erfasst wird (§ 4 Abs. 3 S. 1 EStG, § 238 HGB, § 140 AO). Beim Einzelkaufmann weist sie auf § 241a HGB hin – dessen Schwellenwerte kann ich nicht nachschlagen; der Hinweis ist gelb markiert.
 - In der CSV/Excel-Vorlage legt die Zeile `methode` (`bilanz` oder `euer`) die Gewinnermittlung fest; fehlt sie, erkennt die App sie an den befüllten Feldern.
+
+### DATEV-BWA als PDF importieren
+Erkannt werden PDFs der **DATEV-Einnahmen-Ausgaben-BWA**, und zwar
+- der **Vergleich mehrerer Jahre** (Spalten „Jan/2025 – Dez/2025“, „Jan/2024 – Dez/2024“ …): jede Jahresspalte wird eine Periode („GJ 2025“ usw.); Prozent- und Einzelmonatsspalten werden nicht übernommen;
+- die **Jahresübersicht nach Monaten** (Jan … Dez und Jahressumme): die Jahressumme wird die Periode, zusätzlich werden die Monatswerte für den Monatsverlauf gespeichert.
+
+Die Spalten werden über ihre Position im PDF zugeordnet, die Zeilen über die BWA-Bezeichnungen. Vor der Übernahme zeigt die App jede Zeile und eine **Abstimmung** mit den Summenzeilen der BWA (Summe der Erlöse, Summe der Kosten, Betriebseinnahmen, Betriebsausgaben, vorläufiges Ergebnis) – „stimmt“ bedeutet centgenaue Übereinstimmung. Gibt es für das Jahr schon eine Periode, ist sie als Ziel vorausgewählt (z. B. erst den 3-Jahres-Vergleich, dann die Jahresübersicht 2025 importieren). Unbekannte Zeilen erscheinen als „nicht zugeordnet“ und können von Hand zugeordnet werden.
+
+Wichtig: Eine BWA ist eine **vorläufige**, gesetzlich nicht geregelte Auswertung. Die App kennzeichnet BWA-Daten in Prüfung und Bericht; maßgeblich für die Steuer ist die abschließende Einnahmenüberschussrechnung (§ 4 Abs. 3 EStG, § 60 Abs. 4 EStDV). Andere BWA-Formen (z. B. DATEV-Kurzfristige Erfolgsrechnung, BWA anderer Programme) werden über die allgemeine PDF-Erkennung eingelesen und müssen sorgfältiger geprüft werden.
+
+### Einzelnes Jahr oder Zeitraum
+Oben in der Periodenauswahl stehen die einzelnen Jahre und – ab zwei Perioden – „**Zeitraum … (n Jahre)**“.
+- **Einzelnes Jahr:** Kennzahlen, Prüfpunkte, Steuer-Überschlag des Jahres, Veränderung zum Vorjahr und – falls aus der Jahresübersicht importiert – Monatswerte mit Monatsverlauf.
+- **Zeitraum:** Mehrjahresvergleich aller Positionen mit Veränderung zum Vorjahr, Veränderung im Zeitraum, Durchschnitt je Jahr und durchschnittlicher jährlicher Wachstumsrate (CAGR = (letzter ÷ erster Wert)^(1 ÷ Jahre) − 1); wesentliche Entwicklungen; Prüfpunkte und Steuer-Überschlag für jedes Jahr; Prüfansätze aus der Entwicklung im gesamten Zeitraum.
+- Berichte (PDF, Word, Pages, PowerPoint, Excel, Numbers) gibt es für beide Umfänge („Berichtsumfang“ unter „Berichte“).
 
 ### Gewerbesteuerliche Einordnung (Unternehmensdaten)
 Auswahl: gewerbesteuerpflichtig · freiberufliche/selbständige Tätigkeit (§ 18 EStG) · befreit nach § 3 GewStG (mit Angabe des Befreiungstatbestands) · Land- und Forstwirtschaft (§ 13 EStG). Die App prüft diese Angabe nicht – die Abgrenzung im Einzelfall trifft der Steuerberater.
@@ -68,7 +84,9 @@ Pages und Numbers: Apple veröffentlicht keine Spezifikation der eigenen Dateifo
 
 Layout (Einstellungen): Logo, Akzentfarbe, dunkle Grundfarbe, Schrift, Firma, Bearbeiter, Fußzeile. Voreinstellung: Logo und Farben/Schrift Ihres GCF-Folienmasters (Rot FF0000, Anthrazit 262626, Calibri). Die PowerPoint-Datei wird im GCF-Farbschema erzeugt, **nicht** aus der Original-Masterdatei (.potx); PDF verwendet Carlito (frei lizenziert, metrisch identisch mit Calibri).
 
-Inhalt aller Berichte: Zusammenfassung, sämtliche Kennzahlen aller Perioden mit Formel, Grafiken, Bewertung nach Finanzierungsregeln, rechtliche Prüfpunkte mit Fundstelle, steuerlicher Überschlag, Optimierungsansätze, Eingabedaten, Methodik.
+Berichtsumfang: **einzelnes Jahr** (mit Vorjahresvergleich und ggf. Monatsverlauf) oder **Zeitraum** (Mehrjahresanalyse über alle Perioden).
+
+Inhalt: Zusammenfassung, wesentliche Entwicklungen, ggf. Mehrjahresvergleich, Kennzahlen mit Formel, Grafiken, ggf. Monatswerte, Bewertung nach Finanzierungsregeln, rechtliche Prüfpunkte mit Fundstelle, steuerlicher Überschlag, Optimierungsansätze, Eingabedaten, Methodik.
 
 ## 7. Was die App berechnet – und was nicht
 
@@ -78,48 +96,54 @@ Inhalt aller Berichte: Zusammenfassung, sämtliche Kennzahlen aller Perioden mit
 | Bereich | Kennzahl | Gilt für | Formel | Bewertungsregel (Faustregel, keine Rechtsnorm) |
 |---|---|---|---|---|
 | Kapitalstruktur | Bilanzsumme | Bilanz | Summe Aktiva (§ 266 Abs. 2 A.–E. HGB) | – |
-| Kapitalstruktur | Eigenkapitalquote | Bilanz | Eigenkapital ÷ Bilanzsumme – Keine allgemeingültige Sollgröße; Aussagekraft nur im Zeit- oder Branchenvergleich. | – |
+| Kapitalstruktur | Eigenkapitalquote | Bilanz | Eigenkapital ÷ Bilanzsumme | – |
 | Kapitalstruktur | Fremdkapitalquote | Bilanz | (Rückstellungen + Verbindlichkeiten + passive RAP + passive latente Steuern) ÷ Bilanzsumme | – |
-| Kapitalstruktur | Verschuldungsgrad | Bilanz | Fremdkapital ÷ Eigenkapital – Bei Eigenkapital ≤ 0 nicht sinnvoll ermittelbar. | Vertikale Finanzierungsregel (konservative Fassung): Fremdkapital ≤ Eigenkapital (1 : 1) |
+| Kapitalstruktur | Verschuldungsgrad | Bilanz | Fremdkapital ÷ Eigenkapital | Vertikale Finanzierungsregel (konservative Fassung): Fremdkapital ≤ Eigenkapital (1 : 1) |
 | Kapitalstruktur | Anlagenintensität | Bilanz | Anlagevermögen ÷ Bilanzsumme | – |
 | Kapitalstruktur | Anlagendeckungsgrad I | Bilanz | Eigenkapital ÷ Anlagevermögen | Goldene Bilanzregel (enge Fassung): Anlagevermögen vollständig durch Eigenkapital gedeckt (≥ 100 %) |
 | Kapitalstruktur | Anlagendeckungsgrad II | Bilanz | (Eigenkapital + langfristiges Fremdkapital) ÷ Anlagevermögen; langfristiges FK = Pensionsrückstellungen + Verbindlichkeiten mit Restlaufzeit > 1 Jahr | Goldene Bilanzregel (weite Fassung): Anlagevermögen durch langfristiges Kapital gedeckt (≥ 100 %) |
 | Liquidität | Kurzfristiges Fremdkapital | Bilanz | Steuerrückstellungen + sonstige Rückstellungen + Verbindlichkeiten mit Restlaufzeit ≤ 1 Jahr (Annahme: Steuer- und sonstige Rückstellungen sind kurzfristig) | – |
-| Liquidität | Liquidität 1. Grades | Bilanz | Kassenbestand/Bankguthaben (B.IV.) ÷ kurzfristiges Fremdkapital – Stichtagsbezogene Größe; ersetzt keine Liquiditätsplanung. | – |
+| Liquidität | Liquidität 1. Grades | Bilanz | Kassenbestand/Bankguthaben (B.IV.) ÷ kurzfristiges Fremdkapital | – |
 | Liquidität | Liquidität 2. Grades | Bilanz | (B.IV. + Wertpapiere B.III. + Forderungen/sonst. VG B.II.) ÷ kurzfristiges Fremdkapital | Liquiditätsregel (Quick Ratio): ≥ 100 % |
 | Liquidität | Liquidität 3. Grades | Bilanz | Umlaufvermögen (B.) ÷ kurzfristiges Fremdkapital | Liquiditätsregel (Current Ratio, „2 : 1-Regel“): ≥ 200 % |
 | Liquidität | Working Capital | Bilanz | Umlaufvermögen − kurzfristiges Fremdkapital | – |
 | Ergebnis | Gesamtleistung | Bilanz | Umsatzerlöse ± Bestandsveränderungen + andere aktivierte Eigenleistungen (§ 275 Abs. 2 Nr. 1–3 HGB) | – |
 | Ergebnis | Rohertrag | Bilanz | Gesamtleistung − Materialaufwand | – |
-| Ergebnis | EBITDA (Definition dieser App) | Bilanz | EBIT + Abschreibungen (§ 275 Abs. 2 Nr. 7 HGB) – EBIT/EBITDA sind nicht gesetzlich definiert; Definition siehe Formel. | – |
+| Ergebnis | EBITDA (Definition dieser App) | Bilanz | EBIT + Abschreibungen (§ 275 Abs. 2 Nr. 7 HGB) | – |
 | Ergebnis | EBIT (Definition dieser App) | Bilanz | Jahresergebnis + Steuern vom Einkommen und Ertrag (Nr. 14) + Zinsen und ähnliche Aufwendungen (Nr. 13) | – |
 | Ergebnis | Ergebnis vor Ertragsteuern | Bilanz | Jahresergebnis + Steuern vom Einkommen und vom Ertrag (Nr. 14) | – |
-| Ergebnis | Jahresergebnis / Gewinn (berechnet) | Bilanz + EÜR | Bilanzierung: Saldo § 275 Abs. 2 Nr. 1–16 HGB; EÜR: Betriebseinnahmen − Betriebsausgaben (§ 4 Abs. 3 EStG) | – |
-| Rentabilität | Umsatzrentabilität | Bilanz + EÜR | Jahresergebnis ÷ Umsatzerlöse (EÜR: Gewinn ÷ Betriebseinnahmen ohne USt) | – |
+| Ergebnis | Jahresergebnis / Gewinn (berechnet) | Bilanz und EÜR | Bilanzierung: Saldo § 275 Abs. 2 Nr. 1–16 HGB; EÜR: Betriebseinnahmen − Betriebsausgaben (§ 4 Abs. 3 EStG) | – |
+| Rentabilität | Umsatzrentabilität | Bilanz und EÜR | Jahresergebnis ÷ Umsatzerlöse (EÜR: Gewinn ÷ Summe der Erlöse ohne USt) | – |
 | Rentabilität | EBIT-Marge | Bilanz | EBIT ÷ Umsatzerlöse | – |
-| Rentabilität | Eigenkapitalrentabilität | Bilanz | Jahresergebnis ÷ Eigenkapital zum Stichtag – Stichtagswert statt Durchschnittskapital; bei EK ≤ 0 nicht ermittelbar. | – |
+| Rentabilität | Eigenkapitalrentabilität | Bilanz | Jahresergebnis ÷ Eigenkapital zum Stichtag | – |
 | Rentabilität | Gesamtkapitalrentabilität | Bilanz | (Jahresergebnis + Zinsen und ähnliche Aufwendungen) ÷ Bilanzsumme | – |
-| Rentabilität | Zinsdeckungsgrad | Bilanz + EÜR | EBIT ÷ Zinsen und ähnliche Aufwendungen (EÜR: (Gewinn + Schuldzinsen) ÷ Schuldzinsen) | – |
+| Rentabilität | Zinsdeckungsgrad | Bilanz und EÜR | EBIT ÷ Zinsen und ähnliche Aufwendungen (EÜR: (Gewinn + Schuldzinsen) ÷ Schuldzinsen) | – |
 | Aufwandsstruktur | Rohertragsquote | Bilanz | Rohertrag ÷ Gesamtleistung | – |
 | Aufwandsstruktur | Materialaufwandsquote | Bilanz | Materialaufwand ÷ Gesamtleistung | – |
-| Aufwandsstruktur | Personalaufwandsquote | Bilanz + EÜR | Personalaufwand ÷ Gesamtleistung (EÜR: ÷ Betriebseinnahmen ohne USt) | – |
-| Aufwandsstruktur | Abschreibungsquote | Bilanz + EÜR | Abschreibungen (Nr. 7) ÷ Gesamtleistung (EÜR: AfA ÷ Betriebseinnahmen ohne USt) | – |
+| Aufwandsstruktur | Personalaufwandsquote | Bilanz und EÜR | Personalaufwand ÷ Gesamtleistung (EÜR: ÷ Summe der Erlöse ohne USt) | – |
+| Aufwandsstruktur | Abschreibungsquote | Bilanz und EÜR | Abschreibungen (Nr. 7) ÷ Gesamtleistung (EÜR: AfA ÷ Summe der Erlöse ohne USt) | – |
 | Aufwandsstruktur | Quote sonstige betriebliche Aufwendungen | Bilanz | Sonstige betriebliche Aufwendungen ÷ Gesamtleistung | – |
-| Finanzkraft | Cashflow (vereinfacht) | Bilanz + EÜR | Jahresergebnis + Abschreibungen (Nr. 7 und Nr. 12) + Veränderung Pensionsrückstellungen ggü. Vorperiode (EÜR: Gewinn + AfA) – Vereinfachte indirekte Ermittlung; keine Kapitalflussrechnung nach DRS 21. Bei EÜR: AfA ist nicht zahlungswirksam, Anschaffungsauszahlungen für Anlagegüter sind nicht berücksichtigt. | – |
-| Finanzkraft | Dynamischer Verschuldungsgrad | Bilanz | (Fremdkapital − Kassenbestand/Bankguthaben) ÷ Cashflow (vereinfacht) – Bei Cashflow ≤ 0 nicht ermittelbar. | – |
-| Umschlag | Debitorenlaufzeit | Bilanz | Forderungen aus L. u. L. ÷ Umsatzerlöse × Tage der Periode – Forderungen enthalten i. d. R. Umsatzsteuer, Umsatzerlöse nicht – Wert ist daher tendenziell überhöht. | – |
-| Umschlag | Kreditorenlaufzeit | Bilanz | Verbindlichkeiten aus L. u. L. ÷ Materialaufwand × Tage der Periode – Verbindlichkeiten aus L. u. L. betreffen auch andere Aufwendungen als Material; Näherungswert. | – |
+| Finanzkraft | Cashflow (vereinfacht) | Bilanz und EÜR | Jahresergebnis + Abschreibungen (Nr. 7 und Nr. 12) + Veränderung Pensionsrückstellungen ggü. Vorperiode (EÜR: Gewinn + AfA) | – |
+| Finanzkraft | Dynamischer Verschuldungsgrad | Bilanz | (Fremdkapital − Kassenbestand/Bankguthaben) ÷ Cashflow (vereinfacht) | – |
+| Umschlag | Debitorenlaufzeit | Bilanz | Forderungen aus L. u. L. ÷ Umsatzerlöse × Tage der Periode | – |
+| Umschlag | Kreditorenlaufzeit | Bilanz | Verbindlichkeiten aus L. u. L. ÷ Materialaufwand × Tage der Periode | – |
 | Umschlag | Lagerdauer | Bilanz | Vorräte ÷ Materialaufwand × Tage der Periode | – |
 | Umschlag | Kapitalumschlag | Bilanz | Umsatzerlöse ÷ Bilanzsumme | – |
-| Produktivität | Umsatz je Arbeitnehmer | Bilanz + EÜR | Umsatzerlöse bzw. Betriebseinnahmen ohne USt ÷ Arbeitnehmer im Jahresdurchschnitt | – |
-| Produktivität | Personalaufwand je Arbeitnehmer | Bilanz + EÜR | Personalaufwand ÷ Arbeitnehmer im Jahresdurchschnitt | – |
-| Ergebnis | Betriebseinnahmen ohne Umsatzsteuer | EÜR | Betriebseinnahmen ohne USt (zugeflossen, § 11 Abs. 1 EStG) | – |
-| Ergebnis | Betriebsausgaben gesamt | EÜR | Summe der erfassten Betriebsausgaben inkl. gezahlter Vorsteuer/USt (abgeflossen, § 11 Abs. 2 EStG) | – |
+| Produktivität | Umsatz je Arbeitnehmer | Bilanz und EÜR | Umsatzerlöse bzw. Summe der Erlöse ohne USt ÷ Arbeitnehmer im Jahresdurchschnitt | – |
+| Produktivität | Personalaufwand je Arbeitnehmer | Bilanz und EÜR | Personalaufwand ÷ Arbeitnehmer im Jahresdurchschnitt | – |
+| Ergebnis | Summe der Erlöse (ohne Umsatzsteuer) | EÜR | Erlöse aus betrieblicher Tätigkeit + sonstige Erlöse, jeweils ohne USt | – |
+| Ergebnis | Summe der Kosten | EÜR | Summe der Kostenzeilen (Material/Waren bis verschiedene Kosten, einschließlich AfA) – ohne Vorsteuer/USt-Zahlungen, Anzahlungen, Anlagenabgänge und Zahlungszeitpunkt-Korrekturen | – |
+| Ergebnis | Erlöse abzüglich Kosten | EÜR | Summe der Erlöse − Summe der Kosten (ohne Umsatzsteuer und ohne Zu-/Abflusskorrekturen) | – |
+| Ergebnis | Betriebsausgaben gesamt | EÜR | Summe der Kosten + geleistete Anzahlungen + Buchwert Anlagenabgänge + sonstige Aufwendungen + gezahlte Vorsteuer/USt − Korrekturen (abgeflossen, § 11 Abs. 2 EStG) | – |
 | Ergebnis | Gewinn zzgl. nicht abziehbarer Betriebsausgaben | EÜR | Überschuss + nicht abziehbare Betriebsausgaben (§ 4 Abs. 5 EStG) | – |
-| Aufwandsstruktur | Waren-/Fremdleistungsquote | EÜR | Waren, Roh-/Hilfsstoffe, Fremdleistungen ÷ Betriebseinnahmen ohne USt | – |
-| Aufwandsstruktur | Raumkostenquote | EÜR | Raumkosten ÷ Betriebseinnahmen ohne USt | – |
-| Aufwandsstruktur | Kfz-Kostenquote | EÜR | Kraftfahrzeugkosten ÷ Betriebseinnahmen ohne USt | – |
-| Aufwandsstruktur | Quote übrige Betriebsausgaben | EÜR | Übrige Betriebsausgaben ÷ Betriebseinnahmen ohne USt | – |
+| Aufwandsstruktur | Kostenquote | EÜR | Summe der Kosten ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Material-/Fremdleistungsquote | EÜR | (Material-/Wareneinkauf + Fremdleistungen) ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Raumkostenquote | EÜR | Raumkosten ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Quote Steuern/Versicherungen/Beiträge | EÜR | Steuern, Versicherungen, Beiträge ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Kfz-Kostenquote | EÜR | Fahrzeugkosten ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Werbe-/Reisekostenquote | EÜR | Werbe- und Reisekosten ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Instandhaltungsquote | EÜR | Instandhaltung, Werkzeuge ÷ Summe der Erlöse | – |
+| Aufwandsstruktur | Quote verschiedene/übrige Kosten | EÜR | Verschiedene/übrige Kosten ÷ Summe der Erlöse | – |
 
 ### Rechtliche Prüfpunkte (Rechtsstand 19.12.2026)
 
@@ -133,6 +157,8 @@ Inhalt aller Berichte: Zusammenfassung, sämtliche Kennzahlen aller Perioden mit
 | Zinsschranke | § 4h Abs. 2 S. 1 Buchst. a EStG; § 8a KStG | Hinweis ab Zinsaufwand ≥ 3 Mio. € |
 | Steuerliche Buchführungspflicht (nicht HGB-buchführungspflichtige gewerbliche Unternehmer, Land- und Forstwirte) | § 141 AO | 800.000 € Gesamtumsatz / 80.000 € Gewinn (Wirtschaftsjahre ab 2024); bei freien Berufen: keine Pflicht nach § 141 AO |
 | Gewerbesteuerliche Einordnung | § 2 GewStG; §§ 13, 15, 18 EStG; § 3 GewStG | Angabe des Anwenders, Hinweise zu Rechtsform, Prägung und Abfärbung |
+| Datengrundlage BWA | § 4 Abs. 3 EStG; § 60 Abs. 4 EStDV | Hinweis: BWA ist vorläufig; Gewinn lt. EÜR kann abweichen |
+| Abstimmung Gewinn | § 4 Abs. 3 EStG | berechneter Überschuss = Wert lt. EÜR bzw. BWA (sonst Warnung) |
 | Zulässigkeit der EÜR | § 4 Abs. 3 S. 1 EStG; § 238 HGB; § 6 HGB; § 140 AO | Warnung bei buchführungspflichtigen Handelsgesellschaften; Hinweis bei e. K. (§ 241a HGB, Schwellen nicht nachgeschlagen) |
 
 ### Steuerlicher Überschlag (stark vereinfacht)
