@@ -72,7 +72,9 @@
     if (!$('#liUser').reportValidity()) return;
     try { await A.vergessen($('#liUser').value.trim()); msg('Falls ein Zugang besteht, ist eine E-Mail mit einem Link unterwegs.', true); } catch (e) { msg(A.deutsch(e)); }
   };
-  document.querySelectorAll('.abbrechen').forEach(b => { b.onclick = async () => { sicht('ladenView'); await A.lock(); location.replace(location.pathname); }; });
+  // Nach dem Abmelden zurück zur Portalansicht
+  const zumPortal = () => location.replace((window.APP_CONFIG || {}).portal || location.pathname);
+  document.querySelectorAll('.abbrechen').forEach(b => { b.onclick = async () => { sicht('ladenView'); await A.lock(); zumPortal(); }; });
 
   function newState() { return { v: 1, settings: { layout: { ...DEFAULT_LAYOUT }, autolock: 10 }, companies: [], active: null, activePeriod: null }; }
   function migrate() { (state.companies || []).forEach(c => { if (E.RF_ALIAS[c.rechtsform]) c.rechtsform = E.RF_ALIAS[c.rechtsform]; (c.periods || []).forEach(p => { if (!p.methode) p.methode = 'bilanz'; }); }); state.settings = state.settings || {}; state.settings.layout = Object.assign(state.settings.layout || {}, { ...DEFAULT_LAYOUT, ...state.settings.layout }); if (!state.settings.autolock) state.settings.autolock = 10; state.companies = state.companies || []; }
@@ -133,7 +135,7 @@
     }
     aufraeumen(); await A.lock(); sperrt = false; msg(''); sicht('loginView');
   }
-  $('#lockBtn').addEventListener('click', lockApp);
+  $('#lockBtn').addEventListener('click', async () => { if (!state || sperrt) return; await lockApp(); zumPortal(); });
 
   // Automatische Sperre bei Inaktivität
   let idleT = null;

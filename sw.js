@@ -1,5 +1,5 @@
 /* Hält nur die Programmdateien vor. Unternehmensdaten und Anmeldung werden hier nie gespeichert. */
-const CACHE = 'bwl-analyse-v11';
+const CACHE = 'bwl-analyse-v12';
 const FILES = [
   './',
   'assets/apple-touch-icon.png',
